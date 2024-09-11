@@ -1,0 +1,119 @@
+#pragma once
+#ifndef _UTILS_HPP_
+#define _UTILS_HPP_
+#include <stdexcept>
+#include <algorithm>
+#include <vector>
+#include <cmath>
+
+
+template<typename LabelT>
+std::vector<std::vector<int>> split_by_labels(const std::vector<LabelT>& labels, int label_num) {
+    std::vector<std::vector<int>> splits;
+    splits.resize(label_num);
+    for (size_t i = 0; i < labels.size(); i++) {
+        if (labels[i] < 0) {
+            continue;
+        }
+        splits[labels[i]].push_back(i);
+    }
+    return splits;
+}
+
+template<typename T>
+void list_set(std::vector<T>& array, const std::vector<int>& index, T v) {
+    for (auto i : index) {
+        array[i] = v;
+    }
+}
+
+
+template<typename T>
+std::vector<T> diff(const std::vector<T>& array) {
+    if (array.empty()) {
+        throw std::runtime_error("array could not be empty");
+    }
+    std::vector<T> res;
+    res.reserve(array.size() - 1);
+    for (size_t i = 1; i < array.size(); i++) {
+        res.push_back(array[i] - array[i-1]);
+    }
+    return res;
+}
+
+
+template<typename T>
+std::vector<T> diff(const std::vector<T>& array, const std::vector<int>& index) {
+    if (index.empty()) {
+        throw std::runtime_error("index could not be empty");
+    }
+    std::vector<T> res;
+    res.reserve(index.size() - 1);
+    for (size_t i = 1; i < index.size(); i++) {
+        res.push_back(array[index[i]] - array[index[i-1]]);
+    }
+    return res;
+}
+
+
+template<typename T>
+T center(const std::vector<T>& array) noexcept {
+    int i = array.size() / 2;
+    return array.size() % 2 == 0 ?
+        (array[i] + array[i-1]) / 2. : array[i];
+}
+
+
+template<typename T>
+std::pair<std::vector<int>, std::vector<T>> rmoutliers(const std::vector<T>& array) {
+    if (array.empty()) {
+        throw std::runtime_error("array could not be empty");
+    }
+    auto copy = array;
+    std::sort(copy.begin(), copy.end());
+    T median = center(copy);
+    std::vector<T> diff;
+    diff.reserve(copy.size());
+    for (auto v : copy) {
+        diff.push_back(std::abs(v - median));
+    }
+    std::sort(diff.begin(), diff.end());
+    // c=-1/(sqrt(2)*erfcinv(3/2))
+    double c = 1.4826022185056018;
+    double mad = (c * center(diff));
+    double threshold = std::max(mad * 3., 1e-9);
+    std::vector<int> index;
+    std::vector<T> values;
+    for (size_t i = 0; i < array.size(); i++) {
+        if (std::abs(array[i] - median) < threshold) {
+            index.push_back(i);
+            values.push_back(array[i]);
+        }
+    }
+    return std::make_pair(
+        std::move(index),
+        std::move(values)
+    );
+}
+
+
+template<typename T>
+int hist_ptp(const std::vector<T>& array) {
+    if (array.empty()) {
+        throw std::runtime_error("array could not be empty");
+    }
+    auto min_max_of_data = std::minmax_element(array.begin(), array.end());
+    auto min = min_max_of_data.first;
+    auto max = min_max_of_data.second;
+    double width = (*max - *min) / 10.;
+    size_t stat[10] = {0};
+    for (auto v : array) {
+        int i = floor((v - *min) / width);
+        if (i < 10) {
+            stat[i] += 1;
+        }
+    }
+    auto min_max_of_stat = std::minmax_element(stat, stat + 10);
+    return *min_max_of_stat.second - *min_max_of_stat.first;
+}
+#endif

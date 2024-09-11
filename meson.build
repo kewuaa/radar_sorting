@@ -1,0 +1,194 @@
+project(
+  'radar_sorting',
+  'cpp',
+  version : '0.1',
+  default_options : [
+    'warning_level=3',
+    'cpp_std=c++20'
+  ]
+)
+
+include_dirs = [
+  include_directories('include')
+]
+
+cmake = import('cmake')
+clustering = cmake.subproject('clustering')
+clustering_opts = cmake.subproject_options()
+clustering_opts.add_cmake_defines({
+  'CLUSTERING_USE_AVX2': true,
+  'CLUSTERING_BUILD_BENCHMARK': false
+})
+
+clustering_dep = clustering.dependency('clustering_header_lib')
+tomlplusplus_dep = dependency('tomlplusplus')
+kdepp_dep = subproject('kdepp').get_variable('kdepp_dep')
+fftw_dep = dependency('fftw3')
+
+#############################
+# define libraries
+#############################
+
+data_loader_lib = library(
+  'data_loader',
+  sources: ['src/data_loader.cpp',],
+  include_directories: include_dirs
+)
+
+config_loader_lib = library(
+  'config_loader',
+  sources: ['src/config_loader.cpp'],
+  include_directories: include_dirs,
+  dependencies: [tomlplusplus_dep]
+)
+
+pulse_correlation_lib = library(
+  'pulse_correlation',
+  sources: ['src/pulse_correlation.cpp'],
+  include_directories: include_dirs,
+  dependencies: [tomlplusplus_dep, fftw_dep]
+)
+
+preselect_lib = library(
+  'preselect',
+  sources: ['src/preselect.cpp',],
+  include_directories: include_dirs,
+  dependencies: [tomlplusplus_dep]
+)
+
+main_select_lib = library(
+  'main_select',
+  sources: ['src/main_select.cpp'],
+  include_directories: include_dirs,
+  link_with: [pulse_correlation_lib],
+  dependencies: [tomlplusplus_dep, clustering_dep]
+)
+
+param_extract_lib = library(
+  'param_extract',
+  sources: ['src/param_extract.cpp'],
+  include_directories: include_dirs,
+  dependencies: [clustering_dep, tomlplusplus_dep, kdepp_dep]
+)
+
+edw_update_lib = library(
+  'edw_update',
+  sources: ['src/edw_update.cpp'],
+  include_directories: include_dirs,
+  dependencies: [tomlplusplus_dep]
+)
+
+radar_sorting_lib = library(
+  'radar_sorting',
+  sources: ['src/radar_sorting.cpp'],
+  include_directories: include_dirs,
+  link_with: [
+    preselect_lib,
+    main_select_lib,
+    param_extract_lib,
+    edw_update_lib
+  ],
+  dependencies: [tomlplusplus_dep]
+)
+
+################################
+# below are tests
+################################
+
+test_data_loader = executable(
+  'test_data_loader',
+  sources: ['tests/test_data_loader.cpp'],
+  include_directories: include_dirs,
+  link_with: [data_loader_lib],
+)
+
+test_config_loader = executable(
+  'test_config_loader',
+  sources: ['tests/test_config_loader.cpp'],
+  include_directories: include_dirs,
+  link_with: [config_loader_lib],
+  dependencies: [tomlplusplus_dep]
+)
+
+test_pulse_correlation = executable(
+  'test_pulse_correlation',
+  sources: ['tests/test_pulse_correlation.cpp'],
+  include_directories: include_dirs,
+  link_with: [pulse_correlation_lib],
+  dependencies: [tomlplusplus_dep]
+)
+
+test_dbscan = executable(
+  'test_dbscan',
+  sources: ['tests/test_dbscan.cpp'],
+  include_directories: include_dirs,
+  dependencies: [clustering_dep]
+)
+
+test_main_select = executable(
+  'test_main_select',
+  sources: ['tests/test_main_select.cpp'],
+  include_directories: include_dirs,
+  link_with: [main_select_lib, data_loader_lib, config_loader_lib],
+  dependencies: [tomlplusplus_dep]
+)
+
+test_radar_sorting = executable(
+  'test_radar_sorting',
+  sources: ['tests/test_radar_sorting.cpp'],
+  include_directories: include_dirs,
+  link_with: [
+    data_loader_lib,
+    config_loader_lib,
+    radar_sorting_lib
+  ],
+  dependencies: [tomlplusplus_dep]
+)
+
+##############################
+# start tests
+##############################
+source_root = meson.global_source_root()
+
+test(
+  'test_data_loader',
+  test_data_loader,
+  args: [source_root / 'data/PC_Competition_Data_1.txt']
+)
+
+test(
+  'test_config_loader',
+  test_config_loader,
+  args: [source_root / 'config.toml']
+)
+
+test(
+  'test_pulse_correlation',
+  test_pulse_correlation,
+  args: [source_root / 'tests/toa_data']
+)
+
+test(
+  'test_dbscan',
+  test_dbscan
+)
+
+test(
+  'test_main_select',
+  test_main_select,
+  args: [
+    source_root / 'data/PC_Competition_Data_1.txt',
+    source_root / 'config.toml'
+  ]
+)
+
+test(
+  'test_radar_sorting',
+  test_radar_sorting,
+  args: [
+    source_root / 'data/PC_Competition_Data_1.txt',
+    source_root / 'config.toml',
+    source_root / 'out.txt'
+  ],
+  timeout: 500
+)
