@@ -1,6 +1,7 @@
 #pragma once
 #ifndef _RADAR_SORTING_HPP_
 #define _RADAR_SORTING_HPP_
+#include "visibility_define.hpp"
 #include "types.hpp"
 #include "config.hpp"
 #include "preselect.hpp"
@@ -12,7 +13,7 @@
 namespace radar_sorting {
     using namespace radar_sorting::config;
 
-    std::vector<EDW> run(
+    DLL_EXPORT std::vector<EDW> run(
         const PDWStream& stream,
         EDWLib& edw_lib,
         const Config& config

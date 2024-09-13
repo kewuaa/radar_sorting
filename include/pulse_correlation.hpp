@@ -5,6 +5,7 @@
 #include <vector>
 #include <optional>
 
+#include "visibility_define.hpp"
 #include "config.hpp"
 
 
@@ -30,7 +31,7 @@ namespace radar_sorting::pulse_correlation {
     );
     void combine(std::vector<RawPulseStream>& stream_list);
     PulseStream flatten(RawPulseStream& raw_stream);
-    std::vector<PulseStream> run(
+    DLL_EXPORT std::vector<PulseStream> run(
         const std::vector<double>& toa,
         const std::vector<int>* index,
         const PulseCorrelationConfig& config

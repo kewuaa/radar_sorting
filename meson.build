@@ -32,27 +32,32 @@ fftw_dep = dependency('fftw3')
 data_loader_lib = library(
   'data_loader',
   sources: ['src/data_loader.cpp'],
+  include_directories: include_dirs,
+  gnu_symbol_visibility: 'hidden'
 )
 
 config_loader_lib = library(
   'config_loader',
   sources: ['src/config_loader.cpp'],
   include_directories: include_dirs,
-  dependencies: [tomlplusplus_dep]
+  dependencies: [tomlplusplus_dep],
+  gnu_symbol_visibility: 'hidden'
 )
 
 pulse_correlation_lib = library(
   'pulse_correlation',
   sources: ['src/pulse_correlation.cpp'],
   include_directories: include_dirs,
-  dependencies: [tomlplusplus_dep, fftw_dep]
+  dependencies: [tomlplusplus_dep, fftw_dep],
+  gnu_symbol_visibility: 'hidden'
 )
 
 preselect_lib = library(
   'preselect',
   sources: ['src/preselect.cpp',],
   include_directories: include_dirs,
-  dependencies: [tomlplusplus_dep]
+  dependencies: [tomlplusplus_dep],
+  gnu_symbol_visibility: 'hidden'
 )
 
 main_select_lib = library(
@@ -60,21 +65,24 @@ main_select_lib = library(
   sources: ['src/main_select.cpp'],
   include_directories: include_dirs,
   link_with: [pulse_correlation_lib],
-  dependencies: [tomlplusplus_dep, clustering_dep]
+  dependencies: [tomlplusplus_dep, clustering_dep],
+  gnu_symbol_visibility: 'hidden'
 )
 
 param_extract_lib = library(
   'param_extract',
   sources: ['src/param_extract.cpp'],
   include_directories: include_dirs,
-  dependencies: [clustering_dep, tomlplusplus_dep, kdepp_dep]
+  dependencies: [clustering_dep, tomlplusplus_dep, kdepp_dep],
+  gnu_symbol_visibility: 'hidden'
 )
 
 edw_update_lib = library(
   'edw_update',
   sources: ['src/edw_update.cpp'],
   include_directories: include_dirs,
-  dependencies: [tomlplusplus_dep]
+  dependencies: [tomlplusplus_dep],
+  gnu_symbol_visibility: 'hidden'
 )
 
 radar_sorting_lib = library(
@@ -87,7 +95,8 @@ radar_sorting_lib = library(
     param_extract_lib,
     edw_update_lib
   ],
-  dependencies: [tomlplusplus_dep]
+  dependencies: [tomlplusplus_dep],
+  gnu_symbol_visibility: 'hidden'
 )
 
 ################################
