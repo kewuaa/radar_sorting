@@ -1,7 +1,7 @@
 #include <algorithm>
 #include <numeric>
 #include <stdexcept>
-#include <math.h>
+#include <cmath>
 
 #include "fftw3.h"
 

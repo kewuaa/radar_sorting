@@ -208,7 +208,7 @@ namespace radar_sorting::param_extract {
             throw std::runtime_error("empty PDW stream");
         }
         std::vector<double> toa, doa, rf, pw;
-        std::vector<int64_t> id_list;
+        std::vector<uint64_t> id_list;
         toa.reserve(stream.size());
         doa.reserve(stream.size());
         rf.reserve(stream.size());

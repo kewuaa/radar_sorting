@@ -2,7 +2,7 @@
 #ifndef _TYPES_HPP_
 #define _TYPES_HPP_
 #include <vector>
-#include <sys/types.h>
+#include <cstdint>
 
 
 namespace radar_sorting {
@@ -12,7 +12,7 @@ namespace radar_sorting {
         double RF;
         double PW;
         double PA;
-        int64_t ID;
+        uint64_t ID;
     };
 
     using PDWStream = std::vector<PDW>;
@@ -27,7 +27,7 @@ namespace radar_sorting {
         Detail pri, rf, pw;
         double doa, pa;
         size_t used_pdw_num;
-        std::vector<int64_t> id_list;
+        std::vector<uint64_t> id_list;
     };
 
     struct EDWLibItem {

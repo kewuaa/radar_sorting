@@ -4,7 +4,6 @@
 #include <array>
 #include <vector>
 #include <optional>
-#include <sys/types.h>
 
 #include "config.hpp"
 
