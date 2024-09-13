@@ -33,7 +33,7 @@ int main(int argc, char** argv) {
     std::vector<double> toa = read_toa(argv[1]);
     for (const auto& entry : std::filesystem::directory_iterator(argv[1])) {
         if (entry.is_regular_file()) {
-            auto toa = read_toa(entry.path());
+            auto toa = read_toa(entry.path().string());
             auto radars = pulse_correlation::run(
                 toa,
                 nullptr,
