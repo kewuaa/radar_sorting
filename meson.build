@@ -9,6 +9,7 @@ project(
 )
 
 source_root = meson.global_source_root()
+system = host_machine.system()
 
 include_dirs = [
   include_directories('include')
@@ -39,7 +40,7 @@ if not fftw_dep.found() and system == 'windows'
   )
 endif
 
-if host_machine.system() == 'windows'
+if system == 'windows'
   add_project_arguments('-D_USE_MATH_DEFINES', language: 'cpp')
   python = import('python').find_installation()
   run_command(
