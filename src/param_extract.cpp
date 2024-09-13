@@ -244,7 +244,7 @@ namespace radar_sorting::param_extract {
             .pw = extract_pw(pw, config.pw),
             .doa = doa_mean,
             .pa = pa_sum / stream.size(),
-            .size = stream.size(),
+            .used_pdw_num = stream.size(),
             .id_list = std::move(id_list)
         };
     }

@@ -26,7 +26,7 @@ namespace radar_sorting {
     struct EDW {
         Detail pri, rf, pw;
         double doa, pa;
-        size_t size;
+        size_t used_pdw_num;
         std::vector<int64_t> id_list;
     };
 
