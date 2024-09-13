@@ -8,6 +8,8 @@ project(
   ]
 )
 
+source_root = meson.global_source_root()
+
 include_dirs = [
   include_directories('include')
 ]
@@ -23,7 +25,19 @@ clustering = cmake.subproject('clustering', options: clustering_opts)
 clustering_dep = clustering.dependency('clustering_header_lib')
 tomlplusplus_dep = dependency('tomlplusplus')
 kdepp_dep = subproject('kdepp').get_variable('kdepp_dep')
-fftw_dep = dependency('fftw3')
+fftw_dep = dependency('fftw3', required: false)
+
+fftw_dir = get_option('fftw_dir')
+if not fftw_dep.found()
+  compiler = meson.get_compiler('cpp')
+  fftw_dep = compiler.find_library(
+    'fftw3-3',
+    dirs: [fftw_dir],
+    has_headers: ['fftw3.h'],
+    header_args: ['-I'+fftw_dir],
+    required: true
+  )
+endif
 
 #############################
 # define libraries
@@ -49,6 +63,7 @@ pulse_correlation_lib = library(
   sources: ['src/pulse_correlation.cpp'],
   include_directories: include_dirs,
   dependencies: [tomlplusplus_dep, fftw_dep],
+  cpp_args: fftw_dir == '' ? [] : ['-I' + get_option('fftw_dir')],
   gnu_symbol_visibility: 'hidden'
 )
 
