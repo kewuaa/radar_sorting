@@ -39,6 +39,17 @@ if not fftw_dep.found() and system == 'windows'
   )
 endif
 
+if host_machine.system() == 'windows'
+  add_project_arguments('-D_USE_MATH_DEFINES', language: 'cpp')
+  python = import('python').find_installation()
+  run_command(
+    python,
+    source_root / 'pre.py',
+    source_root / 'subprojects/clustering/include/clustering/ndarray.h',
+    check: true
+  )
+endif
+
 #############################
 # define libraries
 #############################
