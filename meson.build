@@ -31,8 +31,7 @@ fftw_dep = dependency('fftw3')
 
 data_loader_lib = library(
   'data_loader',
-  sources: ['src/data_loader.cpp',],
-  include_directories: include_dirs
+  sources: ['src/data_loader.cpp'],
 )
 
 config_loader_lib = library(
