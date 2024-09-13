@@ -4,8 +4,103 @@
 #include "data_loader.hpp"
 #include "radar_sorting.hpp"
 #include "line_parasr.hpp"
+#define OUTPUT_BINARY
 
 
+#ifdef OUTPUT_BINARY
+void init_head(const char* name, char* buf) {
+    char* pos = buf;
+    *((uint16_t*)pos) = 0xabab;
+    pos += 2;
+    *((uint16_t*)pos) = 2;
+    pos += 6;
+    std::memcpy(pos, name, std::strlen(name) * sizeof(char));
+}
+
+class EDWData {
+    private:
+        struct DataStruct {
+            uint32_t id;
+            uint32_t backup1;
+            float rf_min, rf_mean, rf_max;
+            uint32_t rf_list_count;
+            float rf_list[32];
+            float pri_min, pri_mean, pri_max;
+            uint32_t pri_list_count;
+            float pri_list[32];
+            float pw_min, pw_mean, pw_max;
+            uint32_t pw_list_count;
+            float pw_list[32];
+            float doa;
+            float pa;
+            uint16_t backup2;
+            uint16_t backup3;
+            uint32_t used_pdw_num;
+        } __attribute__((packed));
+    public:
+        char* data;
+        size_t size;
+        EDWData(const EDW& edw) {
+            this->size = sizeof(DataStruct) + sizeof(uint64_t)*edw.id_list.size() + sizeof(uint32_t)*2;
+            this->data = new char[this->size];
+            char* ptr = data;
+            *(DataStruct*)ptr = {
+                .id = 0,
+                .backup1 = 0,
+                .rf_min = (float)edw.rf.min,
+                .rf_mean = (float)edw.rf.mean,
+                .rf_max = (float)edw.rf.max,
+                .rf_list_count = (uint32_t)edw.rf.list.size(),
+                .rf_list = {0.},
+                .pri_min = (float)edw.pri.min,
+                .pri_mean = (float)edw.pri.mean,
+                .pri_max = (float)edw.pri.max,
+                .pri_list_count = (uint32_t)edw.pri.list.size(),
+                .pri_list = {0.},
+                .pw_min = (float)edw.pw.min,
+                .pw_mean = (float)edw.pw.mean,
+                .pw_max = (float)edw.pw.max,
+                .pw_list_count = (uint32_t)edw.pw.list.size(),
+                .pw_list = {0.},
+                .doa = (float)edw.doa,
+                .pa = (float)edw.pa,
+                .backup2 = 0,
+                .backup3 = 0,
+                .used_pdw_num = (uint32_t)edw.used_pdw_num,
+            };
+            for (size_t i = 0; i < edw.rf.list.size(); i++) {
+                (*(DataStruct*)ptr).rf_list[i] = edw.rf.list[i];
+            }
+            for (size_t i = 0; i < edw.pri.list.size(); i++) {
+                (*(DataStruct*)ptr).pri_list[i] = edw.pri.list[i];
+            }
+            for (size_t i = 0; i < edw.pw.list.size(); i++) {
+                (*(DataStruct*)ptr).pw_list[i] = edw.pw.list[i];
+            }
+            ptr += sizeof(DataStruct);
+            for (auto v : edw.id_list) {
+                *(uint64_t*)ptr = v;
+                ptr += sizeof(uint64_t);
+            }
+            *(uint32_t*)ptr = 0;
+            ptr += sizeof(uint32_t);
+            *(uint32_t*)ptr = 0;
+        }
+
+        EDWData(EDWData&& edw_data) {
+            data = edw_data.data;
+            size = edw_data.size;
+            edw_data.data = nullptr;
+            edw_data.size = 0;
+        }
+
+        ~EDWData() {
+            if (data != nullptr) {
+                delete[] data;
+            }
+        }
+};
+#else
 void write_info(std::ofstream& f, const Detail& detail, const char* name) {
         f << name << ": MIN: " << detail.min << " MEAN: " << detail.mean << " MAX: " << detail.max << " LIST SIZE: " << detail.list.size() << " LIST: [ ";
         for (auto v : detail.list) {
@@ -13,6 +108,7 @@ void write_info(std::ofstream& f, const Detail& detail, const char* name) {
         }
         f << "]" << std::endl;
 }
+#endif
 
 
 int main(int argc, char** argv) {
@@ -27,6 +123,10 @@ int main(int argc, char** argv) {
     auto out_path = argv[3];
     std::ofstream f;
     f.open(out_path);
+#ifdef OUTPUT_BINARY
+    char head[32] = {0};
+    init_head("002", head);
+#endif
     for (auto beat : std::views::iota(1)) {
         printf("BEAT: %d\n", beat);
         auto stream = loader.read(1e5);
@@ -34,18 +134,36 @@ int main(int argc, char** argv) {
             break;
         }
         auto edws = radar_sorting::run(stream, edw_lib, config);
+#ifdef OUTPUT_BINARY
+        size_t total_size = sizeof(head) + sizeof(uint32_t);
+        uint32_t edw_num = edws.size();
+        std::vector<EDWData> edw_data;
+        for (size_t i = 0; i < edws.size(); i++) {
+            edw_data.emplace_back(edws[i]);
+            total_size += edw_data.back().size;
+        }
+        *((uint32_t*)head + 1) = total_size;
+        f.write(head, sizeof(head));
+        f.write((char*)&edw_num, sizeof(uint32_t));
+        for (auto& data : edw_data) {
+            f.write(data.data, data.size);
+        }
+        uint32_t backup = 0;
+        f.write((char*)&backup, sizeof(uint32_t));
+#else
         f << "==================================================" << std::endl;
         f << "BEAT: " << beat << " RADAR NUMBER: " << edws.size() << std::endl;
         for (size_t i = 0; i < edws.size(); i++) {
-            f << "RADAR: " << i << std::endl;
+            f << "RADAR: " << i+1 << std::endl;
             write_info(f, edws[i].rf, "RF");
             write_info(f, edws[i].pri, "PRI");
             write_info(f, edws[i].pw, "PW");
             f << "DOA: " << edws[i].doa << std::endl;
             f << "PA: " << edws[i].pa << std::endl;
-            f << "SIZE: " << edws[i].size << std::endl;
+            f << "USED PDW NUMBER: " << edws[i].used_pdw_num << std::endl;
             f << std::endl;
         }
+#endif
     }
     f.close();
 }
