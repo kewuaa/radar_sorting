@@ -28,7 +28,7 @@ kdepp_dep = subproject('kdepp').get_variable('kdepp_dep')
 fftw_dep = dependency('fftw3', required: false)
 
 fftw_dir = get_option('fftw_dir')
-if not fftw_dep.found()
+if not fftw_dep.found() and system == 'windows'
   compiler = meson.get_compiler('cpp')
   fftw_dep = compiler.find_library(
     'fftw3-3',
