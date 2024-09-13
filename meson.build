@@ -13,12 +13,12 @@ include_dirs = [
 ]
 
 cmake = import('cmake')
-clustering = cmake.subproject('clustering')
 clustering_opts = cmake.subproject_options()
 clustering_opts.add_cmake_defines({
-  'CLUSTERING_USE_AVX2': true,
+  'CLUSTERING_USE_AVX2': false,
   'CLUSTERING_BUILD_BENCHMARK': false
 })
+clustering = cmake.subproject('clustering', options: clustering_opts)
 
 clustering_dep = clustering.dependency('clustering_header_lib')
 tomlplusplus_dep = dependency('tomlplusplus')
@@ -188,7 +188,7 @@ test(
   args: [
     source_root / 'data/PC_Competition_Data_1.txt',
     source_root / 'config.toml',
-    source_root / 'out.txt'
+    source_root / 'result.EDW'
   ],
   timeout: 500
 )
