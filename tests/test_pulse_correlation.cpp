@@ -30,7 +30,6 @@ int main(int argc, char** argv) {
     if (argc < 2) {
         throw std::runtime_error("no arguments");
     }
-    std::vector<double> toa = read_toa(argv[1]);
     for (const auto& entry : std::filesystem::directory_iterator(argv[1])) {
         if (entry.is_regular_file()) {
             auto toa = read_toa(entry.path().string());
