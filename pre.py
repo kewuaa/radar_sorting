@@ -1,6 +1,5 @@
 import sys
 import re
-import os
 
 
 def process_line(line: str) -> str:
