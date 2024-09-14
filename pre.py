@@ -40,9 +40,8 @@ def process_line(line: str) -> str:
         line = line[:pos] + "_aligned_malloc" + f"({right.lstrip()}, {left.rstrip()})" + line[end:]
     #endif
     line = re.sub(
-        r"free\((.+)\)",
-        lambda match:
-            f"_aligned_free({match.group(1)})",
+        r"([^\w\d]|^)free",
+        lambda match: f"{match.group(1)}_aligned_free",
         line
     )
     return line
