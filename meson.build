@@ -183,8 +183,6 @@ test_radar_sorting = executable(
 ##############################
 # start tests
 ##############################
-source_root = meson.global_source_root()
-
 test(
   'test_data_loader',
   test_data_loader,
