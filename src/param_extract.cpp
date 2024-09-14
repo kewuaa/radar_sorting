@@ -16,7 +16,19 @@ namespace radar_sorting::param_extract {
         DBSCAN<double> dbscan(data, config.dbscan.eps, config.dbscan.min_samples);
         dbscan.run();
         if (dbscan.nClusters() < 1 || (int)dbscan.nClusters() > config.max_cluster_num) {
-            return {};
+            double s = 0.;
+            double min = array[0];
+            double max = array[0];
+            for (auto v : array) {
+                s += v;
+                if (v < min) {
+                    min = v;
+                }
+                if (v > max) {
+                    max = v;
+                }
+            }
+            return {min, s / array.size(), max, {}};
         }
         std::vector<double> centers;
         std::vector<int> count;
@@ -83,7 +95,7 @@ namespace radar_sorting::param_extract {
                 .min = min,
                 .mean = s / dtoa.size(),
                 .max = max,
-                .list = {},
+                .list = std::move(dtoa),
             };
         }
         dtoa_ = rmoutliers(dtoa_).second;
@@ -142,14 +154,15 @@ namespace radar_sorting::param_extract {
             return {mean, mean, mean, {mean}};
         }
         // normalize
+        auto rf_norm = rf_;
         std::for_each(
-            rf_.begin(),
-            rf_.end(),
+            rf_norm.begin(),
+            rf_norm.end(),
             [min, ptp](auto& v) {
                 v = (v - min) / ptp;
             }
         );
-        kdepp::Kde1d_d kde(rf_);
+        kdepp::Kde1d_d kde(rf_norm);
         double max_pdf = 0.;
         for (double point = 0.01; point < 1; point += 0.01) {
             auto pdf = kde.eval(point);
