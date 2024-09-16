@@ -45,7 +45,7 @@ if system == 'windows'
   python = import('python').find_installation()
   run_command(
     python,
-    source_root / 'pre.py',
+    source_root / 'preprocess.py',
     source_root / 'subprojects/clustering/include/clustering/ndarray.h',
     check: true
   )
