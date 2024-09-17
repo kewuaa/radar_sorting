@@ -1,6 +1,3 @@
 [submodule "subprojects/clustering"]
 	path = subprojects/clustering
 	url = https://github.com/Lallapallooza/clustering.git
-[submodule "subprojects/kdepp"]
-	path = subprojects/kdepp
-	url = https://github.com/duncanmcn/kdepp.git
