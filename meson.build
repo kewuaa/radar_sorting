@@ -25,7 +25,7 @@ clustering = cmake.subproject('clustering', options: clustering_opts)
 
 clustering_dep = clustering.dependency('clustering_header_lib')
 tomlplusplus_dep = dependency('tomlplusplus')
-kdepp_dep = subproject('kdepp').get_variable('kdepp_dep')
+kdepp_dep = dependency('kdepp')
 fftw_dep = dependency('fftw3', required: false)
 
 fftw_dir = get_option('fftw_dir')
