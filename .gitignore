@@ -4,3 +4,4 @@
 /data
 /tests/*.txt
 /subprojects/*
+!/subprojects/*.wrap
