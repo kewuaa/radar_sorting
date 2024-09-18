@@ -128,11 +128,11 @@ int main(int argc, char** argv) {
     init_head("002", head);
 #endif
     for (auto beat : std::views::iota(1)) {
-        printf("BEAT: %d\n", beat);
         auto stream = loader.read(1e5);
         if (stream.empty()) {
             break;
         }
+        printf("BEAT: %d\n", beat);
         auto edws = radar_sorting::run(stream, edw_lib, config);
 #ifdef OUTPUT_BINARY
         size_t total_size = sizeof(head) + sizeof(uint32_t);
