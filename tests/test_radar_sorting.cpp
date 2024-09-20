@@ -50,17 +50,17 @@ class EDWData {
                 .rf_min = (float)edw.rf.min,
                 .rf_mean = (float)edw.rf.mean,
                 .rf_max = (float)edw.rf.max,
-                .rf_list_count = (uint32_t)edw.rf.list.size(),
+                .rf_list_count = 0,
                 .rf_list = {0.},
                 .pri_min = (float)edw.pri.min,
                 .pri_mean = (float)edw.pri.mean,
                 .pri_max = (float)edw.pri.max,
-                .pri_list_count = (uint32_t)edw.pri.list.size(),
+                .pri_list_count = 0,
                 .pri_list = {0.},
                 .pw_min = (float)edw.pw.min,
                 .pw_mean = (float)edw.pw.mean,
                 .pw_max = (float)edw.pw.max,
-                .pw_list_count = (uint32_t)edw.pw.list.size(),
+                .pw_list_count = 0,
                 .pw_list = {0.},
                 .doa = (float)edw.doa,
                 .pa = (float)edw.pa,
@@ -71,6 +71,7 @@ class EDWData {
 #define FILL_LIST(name)                                                         \
             {                                                                   \
                 size_t name##_size = std::min(edw.name.list.size(), (size_t)32);\
+                (*(DataStruct*)ptr).name##_list_count = (uint32_t)name##_size;  \
                 for (size_t i = 0; i < name##_size; i++) {                      \
                     (*(DataStruct*)ptr).name##_list[i] = edw.name.list[i];      \
                 }                                                               \
