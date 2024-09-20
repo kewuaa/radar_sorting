@@ -1,4 +1,5 @@
 #include <ranges>
+#include <filesystem>
 #include <fstream>
 
 #include "data_loader.hpp"
@@ -116,20 +117,22 @@ void write_info(std::ofstream& f, const Detail& detail, const char* name) {
 int main(int argc, char** argv) {
     using namespace radar_sorting;
 
-    if (argc < 3) {
+    if (argc < 2) {
         throw std::runtime_error("no arguments");
     }
-    data::Loader loader(argv[1], true, parse_line);
+    auto config = radar_sorting::config::initialize(argv[1]);
+    std::filesystem::path data_file(argv[2]);
+    data::Loader loader(data_file.string(), true, parse_line);
     EDWLib edw_lib;
-    auto config = radar_sorting::config::initialize(argv[2]);
-    auto out_path = argv[3];
     std::ofstream f;
+    const std::string name = "002";
+    auto out_path = data_file.parent_path() / (name + "_" + data_file.stem().string() + ".EDW");
     f.open(out_path, std::ios::binary);
 #ifdef OUTPUT_BINARY
     char head[32] = {0};
-    init_head("002", head);
+    init_head(name.c_str(), head);
 #endif
-    for (auto beat : std::views::iota(1)) {
+    for (auto beat : std::views::iota(1, 100)) {
         auto stream = loader.read(1e5);
         if (stream.empty()) {
             break;
