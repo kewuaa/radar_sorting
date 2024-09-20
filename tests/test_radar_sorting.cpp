@@ -68,15 +68,16 @@ class EDWData {
                 .backup3 = 0,
                 .used_pdw_num = (uint32_t)edw.used_pdw_num,
             };
-            for (size_t i = 0; i < edw.rf.list.size(); i++) {
-                (*(DataStruct*)ptr).rf_list[i] = edw.rf.list[i];
+#define FILL_LIST(name)                                                         \
+            {                                                                   \
+                size_t name##_size = std::min(edw.name.list.size(), (size_t)32);\
+                for (size_t i = 0; i < name##_size; i++) {                      \
+                    (*(DataStruct*)ptr).name##_list[i] = edw.name.list[i];      \
+                }                                                               \
             }
-            for (size_t i = 0; i < edw.pri.list.size(); i++) {
-                (*(DataStruct*)ptr).pri_list[i] = edw.pri.list[i];
-            }
-            for (size_t i = 0; i < edw.pw.list.size(); i++) {
-                (*(DataStruct*)ptr).pw_list[i] = edw.pw.list[i];
-            }
+            FILL_LIST(rf);
+            FILL_LIST(pri);
+            FILL_LIST(pw);
             ptr += sizeof(DataStruct);
             for (auto v : edw.id_list) {
                 *(uint64_t*)ptr = v;
