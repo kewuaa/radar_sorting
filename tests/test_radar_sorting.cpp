@@ -124,7 +124,7 @@ int main(int argc, char** argv) {
     auto config = radar_sorting::config::initialize(argv[2]);
     auto out_path = argv[3];
     std::ofstream f;
-    f.open(out_path);
+    f.open(out_path, std::ios::binary);
 #ifdef OUTPUT_BINARY
     char head[32] = {0};
     init_head("002", head);
