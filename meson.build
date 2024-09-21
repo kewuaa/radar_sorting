@@ -45,7 +45,7 @@ if system == 'windows'
   python = import('python').find_installation()
   run_command(
     python,
-    source_root / 'preprocess.py',
+    source_root / 'scripts/preprocess.py',
     source_root / 'subprojects/clustering/include/clustering/ndarray.h',
     check: true
   )
@@ -219,9 +219,7 @@ test(
   'test_radar_sorting',
   test_radar_sorting,
   args: [
-    source_root / 'data/PC_Competition_Data_1.txt',
     source_root / 'config.toml',
-    source_root / 'result.EDW'
   ],
   timeout: 500
 )
