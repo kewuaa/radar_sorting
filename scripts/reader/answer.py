@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 @dataclass(order=False, eq=False)
 class Detail:
-    """ doc."""
+    """ detail information."""
 
     min: float
     mean: float
@@ -17,7 +17,7 @@ class Detail:
 
 @dataclass(order=False, eq=False)
 class EDW:
-    """ doc."""
+    """ emitter description word."""
 
     id: int
     rf: Detail
