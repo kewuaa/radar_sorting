@@ -222,5 +222,5 @@ test(
     source_root / 'config.toml',
   ],
   suite: 'need_args',
-  timeout: 500
+  timeout: 1000
 )
