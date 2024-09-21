@@ -132,7 +132,7 @@ int main(int argc, char** argv) {
     char head[32] = {0};
     init_head(name.c_str(), head);
 #endif
-    for (auto beat : std::views::iota(1, 100)) {
+    for (auto beat : std::views::iota(1)) {
         auto stream = loader.read(1e5);
         if (stream.empty()) {
             break;
