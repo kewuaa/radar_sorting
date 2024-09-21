@@ -102,7 +102,7 @@ class Reader:
 
 
 if __name__ == "__main__":
-    reader = Reader("data/PC_Competition_Data_1.RadarAnswer")
+    reader = Reader("data/ANSWER/PC_Competition_Data_1.RadarAnswer")
     answer = reader.read_to_end()
     print(len(answer))
 #endif

@@ -7,7 +7,7 @@ import reader.answer
 
 if __name__ == "__main__":
     data_reader = reader.data.Reader("data/PC_Competition_Data_1.txt", skip_first_line=True)
-    answer_reader = reader.answer.Reader("data/PC_Competition_Data_1.RadarAnswer")
+    answer_reader = reader.answer.Reader("data/ANSWER/PC_Competition_Data_1.RadarAnswer")
     data = data_reader.read(1e8)
     answer = answer_reader.read()
     data.set_index("ID", inplace=True)

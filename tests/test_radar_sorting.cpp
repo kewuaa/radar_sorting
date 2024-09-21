@@ -126,7 +126,7 @@ int main(int argc, char** argv) {
     EDWLib edw_lib;
     std::ofstream f;
     const std::string name = "002";
-    auto out_path = data_file.parent_path() / (name + "_" + data_file.stem().string() + ".EDW");
+    auto out_path = data_file.parent_path() / "RESULT" / (name + "_" + data_file.stem().string() + ".EDW");
     f.open(out_path, std::ios::binary);
 #ifdef OUTPUT_BINARY
     char head[32] = {0};
