@@ -10,8 +10,8 @@ int main(int argc, char** argv) {
     if (argc < 3) {
         throw std::runtime_error("no enough arguments");
     }
-    data::Loader loader(argv[1], true, parse_line);
-    auto config = config::initialize(argv[2]);
+    auto config = config::initialize(argv[1]);
+    data::Loader loader(argv[2], true, parse_line);
     auto stream = loader.read(1e5);
     PDWStreamRef ref;
     ref.reserve(stream.size());

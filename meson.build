@@ -210,7 +210,8 @@ test(
   'test_main_select',
   test_main_select,
   args: [
-    source_root / 'data/PC_Competition_Data_1.txt',
+    source_root / 'config.toml',
+  ],
     source_root / 'config.toml'
   ]
 )
