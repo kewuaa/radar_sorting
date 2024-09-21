@@ -186,7 +186,7 @@ test_radar_sorting = executable(
 test(
   'test_data_loader',
   test_data_loader,
-  args: [source_root / 'data/PC_Competition_Data_1.txt']
+  suite: 'need_args'
 )
 
 test(
@@ -212,8 +212,7 @@ test(
   args: [
     source_root / 'config.toml',
   ],
-    source_root / 'config.toml'
-  ]
+  suite: 'need_args'
 )
 
 test(
@@ -222,5 +221,6 @@ test(
   args: [
     source_root / 'config.toml',
   ],
+  suite: 'need_args',
   timeout: 500
 )
