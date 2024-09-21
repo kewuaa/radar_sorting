@@ -1,5 +1,6 @@
 .cache
 *.EDW
+__pycache__/
 /build*
 /data
 /tests/*.txt
