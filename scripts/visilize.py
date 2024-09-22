@@ -10,14 +10,16 @@ def plot_edw(
     data: pd.DataFrame,
     *, bins: int = 50
 ) -> None:
-    fig, axes = plt.subplots(1, 3)
+    fig, axes = plt.subplots(2, 2)
     fig.suptitle(title)
-    axes[0].set_title("RF")
-    axes[0].hist(data.RF, bins=bins)
-    axes[1].set_title("PW")
-    axes[1].hist(data.PW, bins=bins)
-    axes[2].set_title("PA")
-    axes[2].hist(data.PA, bins=bins)
+    axes[0, 0].set_title("RF")
+    axes[0, 0].hist(data.RF, bins=bins)
+    axes[0, 1].set_title("PW")
+    axes[0, 1].hist(data.PW, bins=bins)
+    axes[1, 0].set_title("PA")
+    axes[1, 0].hist(data.PA, bins=bins)
+    axes[1, 1].set_title("DOA")
+    axes[1, 1].hist(data.DOA, bins=bins)
     plt.show()
 #enddef
 
