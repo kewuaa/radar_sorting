@@ -5,19 +5,20 @@ from pathlib import Path
 class Reader:
     """ data reader."""
 
-    def __init__(self, data_path: str, *, skip_first_line: bool) -> None:
+    def __init__(self, data_path: str, *, duration_once: float, skip_first_line: bool) -> None:
         if not Path(data_path).exists():
             raise RuntimeError("invalid data path")
         #endif
         self._file = open(data_path, "rb")
         self._iter = iter(self._file)
+        self._duration = duration_once
         if skip_first_line:
             next(self._iter)
         #endif
         self._toa = 0.
     #enddef
 
-    def skip(self, duration: float) -> None:
+    def skip(self, *, duration: float) -> None:
         end = self._toa + duration
         while True:
             line = next(self._iter)
@@ -29,7 +30,8 @@ class Reader:
         #endwhile
     #enddef
 
-    def read(self, duration: float) -> pd.DataFrame:
+    def read(self, *, duration: float | None = None) -> pd.DataFrame:
+        duration = duration or self._duration
         end = self._toa + duration
         data = {"ID": [], "TOA": [], "DOA": [], "RF": [], "PW": [], "PA": []}
         while True:
@@ -69,7 +71,11 @@ class Reader:
 
 
 if __name__ == "__main__":
-    reader = Reader("data/PC_Competition_Data_1.txt", skip_first_line=True)
-    pdw = reader.read(1e8)
+    reader = Reader(
+        "data/PC_Competition_Data_1.txt",
+        duration_once=1e8,
+        skip_first_line=True
+    )
+    pdw = reader.read()
     assert pdw is not None
 #endif
