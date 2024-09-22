@@ -10,6 +10,8 @@ import reader.data
 
 if __name__ == "__main__":
     data_path = Path("data/PC_Competition_Data_1.txt")
+    answer_reader = reader.answer.Reader("data/ANSWER/PC_Competition_Data_1.RadarAnswer")
+    data_reader = reader.data.Reader(str(data_path), duration_once=1e8, skip_first_line=True)
     out_dir = data_path.parent / data_path.stem
     if out_dir.exists():
         yes = input(f"ensure to delete `{out_dir}`(y/n):") == "y"
@@ -22,8 +24,6 @@ if __name__ == "__main__":
         #endif
     #endif
     file_handles: dict[int, TextIOWrapper] = {}
-    answer_reader = reader.answer.Reader("data/ANSWER/PC_Competition_Data_1.RadarAnswer")
-    data_reader = reader.data.Reader(str(data_path), duration_once=1e8, skip_first_line=True)
     try:
         beat = 0
         while True:
