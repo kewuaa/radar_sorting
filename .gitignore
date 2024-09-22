@@ -1,5 +1,6 @@
 .cache
 *.EDW
+*.pdf
 __pycache__/
 /build*
 /data
