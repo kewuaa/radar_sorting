@@ -54,16 +54,21 @@ class Reader:
                 break
             #endtry
             toa, id, doa, rf, pw, pa, *_ = [float(v) for v in line.decode().split()]
-            if toa > end:
-                self._cache_pdw = [int(id), toa, doa, rf, pw, pa]
-                break
-            #endif
+            # if not add the last, uncomment this block
+            # if toa > end:
+            #     self._cache_pdw = [int(id), toa, doa, rf, pw, pa]
+            #     break
+            # #endif
             for name, value in zip(
                 ["ID", "TOA", "DOA", "RF", "PW", "PA"],
                 [int(id), toa, doa, rf, pw, pa]
             ):
                 data[name].append(value)
             #endfor
+            if toa > end:
+                self._cache_pdw = [int(id), toa, doa, rf, pw, pa]
+                break
+            #endif
         #endwhile
         return pd.DataFrame(data)
     #enddef
