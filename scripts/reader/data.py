@@ -15,25 +15,14 @@ class Reader:
         if skip_first_line:
             next(self._iter)
         #endif
-        self._toa = 0.
+        self._start_toa = 0.
+        self._cache_pdw: list | None = None
     #enddef
 
-    def skip(self, *, duration: float) -> None:
-        end = self._toa + duration
-        while True:
-            line = next(self._iter)
-            toa, *_ = [float(v) for v in line.decode().split()]
-            if toa > end:
-                self._toa = toa
-                break
-            #endif
-        #endwhile
-    #enddef
-
-    def read(self, *, duration: float | None = None) -> pd.DataFrame:
+    def skip(self, *, duration: float | None = None) -> None:
         duration = duration or self._duration
-        end = self._toa + duration
-        data = {"ID": [], "TOA": [], "DOA": [], "RF": [], "PW": [], "PA": []}
+        self._start_toa += duration
+        end = self._start_toa
         while True:
             try:
                 line = next(self._iter)
@@ -41,11 +30,8 @@ class Reader:
                 break
             #endtry
             toa, id, doa, rf, pw, pa, *_ = [float(v) for v in line.decode().split()]
-            for name, value in zip(["ID", "TOA", "DOA", "RF", "PW", "PA"], [int(id), toa, doa, rf, pw, pa]):
-                data[name].append(value)
-            #endfor
             if toa > end:
-                self._toa = toa
+                self._cache_pdw = [int(id), toa, doa, rf, pw, pa]
                 break
             #endif
         #endwhile

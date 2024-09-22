@@ -28,7 +28,8 @@ namespace radar_sorting::data {
     }
 
     PDWStream Loader::read(double duration) {
-        double end = start + duration;
+        start += duration;
+        double end = start;
         std::string line;
         PDWStream res;
         if (cache) {
@@ -38,7 +39,6 @@ namespace radar_sorting::data {
         while (std::getline(file, line)) {
             auto pdw = parse_line(line);
             if (pdw.TOA > end) {
-                start = res.back().TOA;
                 cache = std::make_optional(pdw);
                 break;
             }
