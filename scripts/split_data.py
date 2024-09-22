@@ -45,7 +45,7 @@ if __name__ == "__main__":
                 #endif
                 file_handles[edw.id].write("\n")
             #endfor
-            print(f"BEAT: {beat}")
+            print(f"BEAT {beat} done")
         #endwhile
     finally:
         for f in file_handles.values():
