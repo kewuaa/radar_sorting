@@ -35,6 +35,36 @@ class Reader:
                 break
             #endif
         #endwhile
+    #enddef
+
+    def read(self, *, duration: float | None = None) -> pd.DataFrame:
+        duration = duration or self._duration
+        self._start_toa += duration
+        end = self._start_toa
+        data = {"ID": [], "TOA": [], "DOA": [], "RF": [], "PW": [], "PA": []}
+        if self._cache_pdw is not None:
+            for name, value in zip(["ID", "TOA", "DOA", "RF", "PW", "PA"], self._cache_pdw):
+                data[name].append(value)
+            #endfor
+        #endif
+        while True:
+            try:
+                line = next(self._iter)
+            except StopIteration:
+                break
+            #endtry
+            toa, id, doa, rf, pw, pa, *_ = [float(v) for v in line.decode().split()]
+            if toa > end:
+                self._cache_pdw = [int(id), toa, doa, rf, pw, pa]
+                break
+            #endif
+            for name, value in zip(
+                ["ID", "TOA", "DOA", "RF", "PW", "PA"],
+                [int(id), toa, doa, rf, pw, pa]
+            ):
+                data[name].append(value)
+            #endfor
+        #endwhile
         return pd.DataFrame(data)
     #enddef
 
