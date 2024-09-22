@@ -21,6 +21,11 @@ if __name__ == "__main__":
             if msg != "":
                 raise RuntimeError()
             #endif
+        else:
+            yes = input("if continue?(y/n)") == "y"
+            if not yes:
+                exit()
+            #endif
         #endif
     #endif
     file_handles: dict[int, TextIOWrapper] = {}
