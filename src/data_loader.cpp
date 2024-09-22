@@ -18,12 +18,12 @@ namespace radar_sorting::data {
         if (parse == nullptr) {
             throw std::runtime_error("parse line function could not be null");
         }
+        if (!file.is_open()) {
+            throw std::runtime_error("open file error");
+        }
         if (skip_head) {
             std::string line;
             std::getline(file, line);
-        }
-        if (!file.is_open()) {
-            throw std::runtime_error("open file error");
         }
     }
 
