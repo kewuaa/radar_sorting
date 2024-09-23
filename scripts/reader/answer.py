@@ -75,7 +75,10 @@ class Reader:
         )
     #enddef
 
-    def read(self) -> AnswerPerBeat:
+    def read(self) -> AnswerPerBeat | None:
+        if self._file.peek(1) == '':
+            return
+        #endif
         radar_num = struct.unpack("<L", self._file.read(4))[0]
         radars = [
             self._read_one_radar()
