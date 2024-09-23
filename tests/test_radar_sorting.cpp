@@ -140,7 +140,6 @@ int main(int argc, char** argv) {
     const std::string name = "002";
     auto dest_dir = data_file.parent_path() / "RESULT" / name;
     ensure_directory(dest_dir);
-    auto out_path = data_file.parent_path() / "RESULT" / name / (name + "_" + data_file.stem().string() + ".EDW");
 #ifdef OUTPUT_BINARY
     auto out_path = dest_dir / (name + "_" + data_file.stem().string() + ".EDW");
     f.open(out_path, std::ios::binary);
