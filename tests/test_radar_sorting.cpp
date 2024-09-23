@@ -152,7 +152,7 @@ int main(int argc, char** argv) {
     if (!f.is_open()) {
         throw std::runtime_error("open file failed");
     }
-    for (auto beat : std::views::iota(1, 11)) {
+    for (auto beat : std::views::iota(1)) {
         auto stream = loader.read(1e5);
         if (stream.empty()) {
             break;
