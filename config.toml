@@ -1,0 +1,67 @@
+# 预分选相关配置
+[preselect]
+rf_width = 10           # 预分选中 RF 的提取宽度
+pw_width = 1.5          # 预分选中 PW 的提取宽度
+min_size = 5            # 预分选过程中，每次筛选的最少脉冲数，少于这个值则不进行预提取
+threshold = 0.9         # 预分选过程中，提取出的脉冲的 DTOA 在 EDW 的 PRI 有效值列表中占比至少要为多少才确定进行提取
+pri_toler = 1         # 计算 DTOA 的占比时，比较 DTOA 与 PRI 有效值的允许误差值
+
+# 主分选相关配置
+[main_select]
+min_jitter_num = 25     # 主分选过程中，剩余脉冲数量大于该值时，判定剩余脉冲为抖动
+
+# 主分选过程中的 DBSCAN 参数
+[main_select.dbscan]
+eps = 0.15
+min_samples = 4
+dist_fn = "L2"
+
+# 主分选中的脉冲关联算法的相关配置
+[main_select.pulse_correlation]
+# PRI 的搜索范围
+min_pri = 0
+max_pri = 20000
+estimate_toler = 200    # 使用 FFT 估计的大周期时，需要以该大周期为中心设置一个 PRI 的搜索范围，estimate_toler 为其宽度
+bin_width = 1               # 在 PRI 搜索范围中划分方格时，方格的宽度
+combine_width = 2
+min_chain_length = 4    # 最小的关联脉冲对数量
+pulse_num_threshold = 4 # 脉冲提取阈值
+
+# 参数提取中 PRI 的相关配置
+[param_extract.pri]
+filter_threshold = 1000     # 对 PRI 进行预处理时，根据脉冲数量与该阈值的比较，判断应该进行剔除异常值还是直接筛选一定范围内 PRI
+# 筛选 PRI 的范围
+min_pri = 3
+max_pri = 6000
+ptp_threshold = 2           # 计算最大最小值差值时设定的阈值
+hist_ptp_threshold = 0.1    # 进行直方图统计时，计算直方图最大最小值差值时设定的阈值
+
+# 参数提取中 PRI 的中心提取步骤的相关配置
+[param_extract.pri.extract_centers]
+dbscan = { eps = 1, min_samples = 3, dist_fn = "L1" }       # DBSCAN 相关参数
+max_cluster_num = 32                        # 最大容许聚类数，超出则判定为抖动
+
+# 参数提取中 RF 的相关配置
+[param_extract.rf]
+ptp_threshold = 15      # 计算最大最小值差值时设定的阈值
+pdf_threshold = 0.9     # 进核密度估计时，计算最大概率密度时设定的阈值
+
+# 参数提取中 RF 的中心提取步骤的相关配置
+[param_extract.rf.extract_centers]
+dbscan = { eps = 8, min_samples = 5, dist_fn = "L1" }       # DBSCAN 相关参数
+max_cluster_num = 32                        # 最大容许聚类数，超出则判定为抖动
+
+# 参数提取中 PW 的相关配置
+[param_extract.pw]
+ptp_threshold = 1       # 计算最大最小值差值时设定的阈值
+
+# 参数提取中 PW 的中心提取步骤的相关配置
+[param_extract.pw.extract_centers]
+dbscan = { eps = 0.2, min_samples = 5, dist_fn = "L1" }     # DBSCAN 相关参数
+max_cluster_num = 32                        # 最大容许聚类数，超出则判定为抖动
+
+[edw_update]
+threshold = 20
+rf_toler = 5
+pw_toler = 1
+pri_toler = 1
