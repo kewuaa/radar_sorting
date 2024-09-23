@@ -97,12 +97,13 @@ async def main() -> None:
     try:
         await split_data(data_reader, answer_reader, out_dir)
     except BaseException as e:
-        print(f"exception `{type(e)}` occured, cancel all tasks before exists")
+        print("exception occured, cancel all tasks before exists")
         for task in asyncio.all_tasks():
             if task is not current_task:
                 task.cancel()
             #endif
         #endfor
+        raise e
     else:
         for task in asyncio.all_tasks():
             if task is not current_task:
