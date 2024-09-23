@@ -1,5 +1,4 @@
-import os
-from io import TextIOWrapper
+import asyncio
 from pathlib import Path
 
 import pandas as pd
@@ -8,53 +7,114 @@ import reader.answer
 import reader.data
 
 
-if __name__ == "__main__":
+content_queue: dict[int, asyncio.Queue[str | None]] = {}
+
+
+async def write_radar(radar_id: int, save_path: Path | str) -> None:
+    loop = asyncio.get_running_loop()
+    current_task = asyncio.current_task()
+    assert current_task is not None
+    print(f"{current_task.get_name()} start")
+    if radar_id not in content_queue:
+        raise RuntimeError("radar id not in tasks")
+    #endif
+    f = open(save_path, "w")
+    try:
+        while True:
+            print(f"{current_task.get_name()}: try get content")
+            content = await content_queue[radar_id].get()
+            if content is None:
+                break
+            #endif
+            print(f"{current_task.get_name()}: content getted, write it to {save_path}")
+            await loop.run_in_executor(None, f.write, content)
+        #endwhile
+    except asyncio.CancelledError:
+        print(f"{current_task.get_name()} canceled")
+    finally:
+        f.close()
+        print(f"file {save_path} closed")
+    #endtry
+#enddef
+
+
+async def split_data(
+    data_reader: reader.data.Reader,
+    answer_reader: reader.answer.Reader,
+    out_dir: Path
+) -> None:
+    beat = 0
+    loop = asyncio.get_running_loop()
+    while True:
+        beat += 1
+        print("reading answer")
+        # answer = answer_reader.read()
+        answer = await loop.run_in_executor(None, answer_reader.read)
+        if answer is None:
+            break
+        #endif
+        count = 0
+        for edw in answer:
+            count += edw.used_pdw_count
+        #endfor
+        print("reading data")
+        # data = data_reader.read_n(count)
+        data = await loop.run_in_executor(None, data_reader.read_n, count)
+        data.set_index("ID", drop=False, inplace=True)
+        for edw in answer:
+            part: pd.DataFrame = data.loc[edw.used_pdw_id]
+            if edw.id not in content_queue:
+                dest_dir = out_dir / str(edw.id)
+                if not dest_dir.exists():
+                    dest_dir.mkdir(parents=True, exist_ok=True)
+                #endif
+                print(f"radar {edw.id} not in content_queue, create it")
+                content_queue[edw.id] = asyncio.Queue()
+                await content_queue[edw.id].put(part.to_string(None, index=False, header=True) + "\n")
+                task = asyncio.create_task(write_radar(edw.id, dest_dir / "data.txt"))
+                print(f"create {task.get_name()}")
+            else:
+                await content_queue[edw.id].put(part.to_string(None, index=False, header=False) + "\n")
+            #endif
+            print(f"add content to content_queue[{edw.id}]")
+        #endfor
+        print(f"========================================BEAT {beat} done===========================================")
+        await asyncio.sleep(0)
+    #endwhile
+    for v in content_queue.values():
+        await v.put(None)
+    #endfor
+#enddef
+
+
+async def main() -> None:
     data_path = Path("data/PC_Competition_Data_1.txt")
     answer_reader = reader.answer.Reader("data/ANSWER/PC_Competition_Data_1.RadarAnswer")
     data_reader = reader.data.Reader(str(data_path), duration_once=1e8, skip_first_line=True)
     out_dir = data_path.parent / data_path.stem
-    if out_dir.exists():
-        yes = input(f"ensure to delete `{out_dir}`(y/n):") == "y"
-        if yes:
-            res = os.popen(f"rm -r {out_dir}")
-            msg = res.read()
-            if msg != "":
-                raise RuntimeError()
-            #endif
-        else:
-            yes = input("if continue?(y/n)") == "y"
-            if not yes:
-                exit()
-            #endif
-        #endif
-    #endif
-    file_handles: dict[int, TextIOWrapper] = {}
+    current_task = asyncio.current_task()
+    assert current_task is not None
     try:
-        beat = 0
-        while True:
-            beat += 1
-            data = data_reader.read()
-            data.set_index("ID", drop=False, inplace=True)
-            answer = answer_reader.read()
-            for edw in answer:
-                part: pd.DataFrame = data.loc[edw.used_pdw_id]
-                if edw.id not in file_handles:
-                    dest_dir = out_dir / str(edw.id)
-                    if not dest_dir.exists():
-                        dest_dir.mkdir(parents=True, exist_ok=True)
-                    #endif
-                    file_handles[edw.id] = open(dest_dir / "data.txt", "a")
-                    part.to_string(file_handles[edw.id], index=False, header=True)
-                else:
-                    part.to_string(file_handles[edw.id], index=False, header=False)
-                #endif
-                file_handles[edw.id].write("\n")
-            #endfor
-            print(f"BEAT {beat} done")
-        #endwhile
-    finally:
-        for f in file_handles.values():
-            f.close()
+        await split_data(data_reader, answer_reader, out_dir)
+    except BaseException as e:
+        print(f"exception `{type(e)}` occured, cancel all tasks before exists")
+        for task in asyncio.all_tasks():
+            if task is not current_task:
+                task.cancel()
+            #endif
+        #endfor
+    else:
+        for task in asyncio.all_tasks():
+            if task is not current_task:
+                await task
+            #endif
         #endfor
     #endtry
+#enddef
+
+
+if __name__ == "__main__":
+    loop = asyncio.new_event_loop()
+    asyncio.set_event_loop(loop)
+    loop.run_until_complete(main())
 #endif
