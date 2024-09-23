@@ -114,6 +114,18 @@ void write_info(std::ofstream& f, const Detail& detail, const char* name) {
 #endif
 
 
+void ensure_directory(const std::filesystem::path& dest_dir) {
+    namespace fs = std::filesystem;
+    if (fs::exists(dest_dir)) {
+        return;
+    }
+    if (!fs::exists(dest_dir.parent_path())) {
+        ensure_directory(dest_dir.parent_path());
+    }
+    fs::create_directory(dest_dir);
+}
+
+
 int main(int argc, char** argv) {
     using namespace radar_sorting;
 
@@ -126,13 +138,17 @@ int main(int argc, char** argv) {
     EDWLib edw_lib;
     std::ofstream f;
     const std::string name = "002";
+    auto dest_dir = data_file.parent_path() / "RESULT" / name;
+    ensure_directory(dest_dir);
     auto out_path = data_file.parent_path() / "RESULT" / name / (name + "_" + data_file.stem().string() + ".EDW");
-    f.open(out_path, std::ios::binary);
 #ifdef OUTPUT_BINARY
     char head[32] = {0};
     init_head(name.c_str(), head);
 #endif
-    for (auto beat : std::views::iota(1)) {
+    if (!f.is_open()) {
+        throw std::runtime_error("open file failed");
+    }
+    for (auto beat : std::views::iota(1, 11)) {
         auto stream = loader.read(1e5);
         if (stream.empty()) {
             break;
