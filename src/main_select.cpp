@@ -18,11 +18,23 @@ namespace radar_sorting::main_select {
         if (stream.empty()) {
             throw std::runtime_error("empty pdw stream");
         }
-        auto min_max_of_rf = std::minmax_element(stream.begin(), stream.end(), [](const PDW* a, const PDW* b) {return a->RF < b->RF;});
+        auto min_max_of_rf = std::minmax_element(
+            stream.begin(),
+            stream.end(),
+            [](const PDW* a, const PDW* b) {
+                return a->RF < b->RF;
+            }
+        );
         auto rf_min = (*min_max_of_rf.first)->RF;
         auto rf_max = (*min_max_of_rf.second)->RF;
         auto rf_ptp = rf_max - rf_min;
-        auto min_max_of_pa = std::minmax_element(stream.begin(), stream.end(), [](const PDW* a, const PDW* b) {return a->PA < b->PA;});
+        auto min_max_of_pa = std::minmax_element(
+            stream.begin(),
+            stream.end(),
+            [](const PDW* a, const PDW* b) {
+                return a->PA < b->PA;
+            }
+        );
         auto pa_min = (*min_max_of_pa.first)->PA;
         auto pa_max = (*min_max_of_pa.second)->PA;
         auto pa_ptp = pa_max - pa_min;
