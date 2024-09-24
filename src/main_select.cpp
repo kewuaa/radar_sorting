@@ -9,6 +9,82 @@
 
 
 namespace radar_sorting::main_select {
+    std::vector<std::vector<int>> merge_clusters(const PDWStreamRef& stream, DBSCAN<double>& dbscan) {
+        std::vector<int> count;
+        std::vector<double> rf;
+        std::vector<double> doa;
+        std::vector<std::vector<int>> index;
+        count.resize(dbscan.nClusters() + 1, 0);
+        rf.resize(count.size(), 0.);
+        doa.resize(count.size(), 0.);
+        index.resize(count.size());
+        std::vector<int> labels;
+        {
+            labels.reserve(stream.size());
+            for (auto& label : dbscan.labels()) {
+                labels.push_back(static_cast<int>(label));
+            }
+        }
+        for (size_t i = 0; i < labels.size(); i++) {
+            if (labels[i] < 0) {
+                count.back() += 1;
+                rf.back() += stream[i]->RF;
+                doa.back() += stream[i]->DOA;
+                index.back().push_back(i);
+                continue;
+            }
+            auto label = labels[i];
+            count[label] += 1;
+            rf[label] += stream[i]->RF;
+            doa[label] += stream[i]->DOA;
+            index[label].push_back(i);
+        }
+        for (size_t i = 0; i < count.size() - 1; i++) {
+            if (count[i] <= 0) {
+                continue;
+            }
+            for (size_t j = i + 1; j < count.size(); j++) {
+                if (count[j] <= 0) {
+                    continue;
+                }
+                auto doa_i = doa[i] / count[i];
+                auto doa_j = doa[j] / count[j];
+                auto doa_diff = std::abs(doa_i - doa_j);
+                auto rf_diff = std::abs(rf[i]/count[i] - rf[j]/count[j]);
+                bool merge = false;
+                if (doa_diff > 300 && rf_diff < 2000) {
+                    doa_diff = doa_i + doa_j - 360;
+                    if (doa_diff < 10) {
+                        merge = true;
+                    }
+                } else if (doa_diff < 6 && rf_diff < 200) {
+                    merge = true;
+                }
+                if (merge) {
+                    rf[i] += rf[j];
+                    doa[i] += doa[j];
+                    count[i] += count[j];
+                    for (auto idx : index[j]) {
+                        labels[idx] = i;
+                    }
+                    count[j] = 0;
+                }
+            }
+        }
+        std::vector<std::vector<int>> res;
+        res.resize(index.size());
+        for (size_t i = 0; i < count.size(); i++) {
+            res.push_back({});
+            if (count[i] > 0) {
+                res[i].reserve(count[i]);
+            }
+        }
+        for (size_t i = 0; i < labels.size(); i++) {
+            res[labels[i]].push_back(i);
+        }
+        return res;
+    }
+
     void run(
         const PDWStreamRef& stream,
         std::vector<int*>& labels,
@@ -38,20 +114,28 @@ namespace radar_sorting::main_select {
         auto pa_min = (*min_max_of_pa.first)->PA;
         auto pa_max = (*min_max_of_pa.second)->PA;
         auto pa_ptp = pa_max - pa_min;
+        auto min_max_of_doa = std::minmax_element(
+            stream.begin(),
+            stream.end(),
+            [](const PDW* a, const PDW* b) {
+                return a->DOA < b->DOA;
+            }
+        );
+        auto doa_min = (*min_max_of_doa.first)->DOA;
+        auto doa_max = (*min_max_of_doa.second)->DOA;
+        auto doa_ptp = doa_max - doa_min;
         // create data for dbscan
-        NDArray<double, 2> data({stream.size(), 4});
+        NDArray<double, 2> data({stream.size(), 3});
         for (size_t row = 0; row < stream.size(); row++) {
             data[row][0] = (stream[row]->RF - rf_min) / rf_ptp;
             data[row][1] = (stream[row]->PA - pa_min) / pa_ptp;
-            auto radians = stream[row]->DOA / 180. * M_PI;
-            data[row][2] = (std::sin(radians) + 1) / 2.;
-            data[row][3] = (std::cos(radians) + 1) / 2.;
+            data[row][2] = (stream[row]->DOA - doa_min) / doa_ptp;
         }
         // run dbscan clustering
         DBSCAN<double> dbscan(data, config.dbscan.eps, config.dbscan.min_samples);
         dbscan.run();
         // split index by cluster labels
-        auto splits = split_by_labels(dbscan.labels(), dbscan.nClusters());
+        auto splits = merge_clusters(stream, dbscan);
         // get toa sequance from pdw stream
         std::vector<double> toa;
         toa.reserve(stream.size());
@@ -59,7 +143,10 @@ namespace radar_sorting::main_select {
             toa.push_back(pdw->TOA);
         }
         // iterate each cluster
-        for (size_t i = 0; i < dbscan.nClusters(); i++) {
+        for (size_t i = 0; i < splits.size(); i++) {
+            if (splits[i].empty()) {
+                continue;
+            }
             int count = 0;
             // do pulse correlation
             auto pulse_stream_list = pulse_correlation::run(toa, &splits[i], config.pulse_correlation);
