@@ -134,14 +134,14 @@ namespace radar_sorting::main_select {
             data[row][2] = (stream[row]->DOA - doa_min) / doa_ptp;
         }
         // split index by cluster labels
-        std::vector<std::vector<int>> splits;
+        std::vector<std::vector<int>> clusters;
         {
             // run dbscan clustering
             DBSCAN<double> dbscan(data, config.dbscan.eps, config.dbscan.min_samples);
             dbscan.run();
-            merge_clusters(stream, dbscan, splits);
+            merge_clusters(stream, dbscan, clusters);
         }
-        assert(!splits.empty() && "splits should not be empty");
+        assert(!clusters.empty() && "splits should not be empty");
         // get toa sequance from pdw stream
         std::vector<double> toa;
         toa.reserve(stream.size());
@@ -149,13 +149,13 @@ namespace radar_sorting::main_select {
             toa.push_back(pdw->TOA);
         }
         // iterate each cluster
-        for (size_t i = 0; i < splits.size(); i++) {
-            if (splits[i].empty()) {
+        for (size_t i = 0; i < clusters.size(); i++) {
+            if (clusters[i].empty()) {
                 continue;
             }
             int count = 0;
             // do pulse correlation
-            auto pulse_stream_list = pulse_correlation::run(toa, &splits[i], config.pulse_correlation);
+            auto pulse_stream_list = pulse_correlation::run(toa, &clusters[i], config.pulse_correlation);
             for (auto& pulse_stream : pulse_stream_list) {
                 count += pulse_stream.size();
                 for (auto pulse : pulse_stream) {
@@ -164,13 +164,13 @@ namespace radar_sorting::main_select {
                 label_num += 1;
             }
             // process remain pulse
-            int remain_size = splits[i].size() - count;
+            int remain_size = clusters[i].size() - count;
             if (remain_size > config.min_jitter_num) {
                 std::vector<double> remain_part;
                 std::vector<int*> cor_label;
                 remain_part.reserve(remain_size);
                 cor_label.reserve(remain_size);
-                for (auto pulse : splits[i]) {
+                for (auto pulse : clusters[i]) {
                     if (*labels[pulse] < 0) {
                         remain_part.push_back(stream[pulse]->RF);
                         cor_label.push_back(labels[pulse]);
