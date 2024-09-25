@@ -9,51 +9,50 @@
 
 
 namespace radar_sorting::main_select {
-    std::vector<std::vector<int>> merge_clusters(const PDWStreamRef& stream, DBSCAN<double>& dbscan) {
-        std::vector<int> count;
-        std::vector<double> rf;
-        std::vector<double> doa;
-        std::vector<std::vector<int>> index;
-        count.resize(dbscan.nClusters() + 1, 0);
-        rf.resize(count.size(), 0.);
-        doa.resize(count.size(), 0.);
-        index.resize(count.size());
+    void merge_clusters(
+        const PDWStreamRef& stream,
+        const DBSCAN<double>& dbscan,
+        std::vector<std::vector<int>>& out
+    ) {
+        int cluster_num = dbscan.nClusters();
         std::vector<int> labels;
         {
             labels.reserve(stream.size());
             for (auto& label : dbscan.labels()) {
-                labels.push_back(static_cast<int>(label));
+                auto v = label.load();
+                labels.push_back(v < 0 ? cluster_num : v);
             }
         }
+        std::vector<int> count;
+        std::vector<double> rf;
+        std::vector<double> doa;
+        count.resize(cluster_num + 1, 0);
+        rf.resize(count.size(), 0.);
+        doa.resize(count.size(), 0.);
+        out.resize(count.size());
         for (size_t i = 0; i < labels.size(); i++) {
-            if (labels[i] < 0) {
-                count.back() += 1;
-                rf.back() += stream[i]->RF;
-                doa.back() += stream[i]->DOA;
-                index.back().push_back(i);
-                continue;
-            }
             auto label = labels[i];
             count[label] += 1;
             rf[label] += stream[i]->RF;
             doa[label] += stream[i]->DOA;
-            index[label].push_back(i);
+            out[label].push_back(i);
         }
-        for (size_t i = 0; i < count.size() - 1; i++) {
-            if (count[i] <= 0) {
+        bool changed = false;
+        for (size_t label1 = 0; label1 < count.size() - 1; label1++) {
+            if (count[label1] <= 0) {
                 continue;
             }
-            for (size_t j = i + 1; j < count.size(); j++) {
-                if (count[j] <= 0) {
+            for (size_t label2 = label1 + 1; label2 < count.size(); label2++) {
+                if (count[label2] <= 0) {
                     continue;
                 }
-                auto doa_i = doa[i] / count[i];
-                auto doa_j = doa[j] / count[j];
-                auto doa_diff = std::abs(doa_i - doa_j);
-                auto rf_diff = std::abs(rf[i]/count[i] - rf[j]/count[j]);
+                auto doa1 = doa[label1] / count[label1];
+                auto doa2 = doa[label2] / count[label2];
+                auto doa_diff = std::abs(doa1 - doa2);
+                auto rf_diff = std::abs(rf[label1]/count[label1] - rf[label2]/count[label2]);
                 bool merge = false;
                 if (doa_diff > 300 && rf_diff < 2000) {
-                    doa_diff = doa_i + doa_j - 360;
+                    doa_diff = doa1 + doa2 - 360;
                     if (doa_diff < 10) {
                         merge = true;
                     }
@@ -61,28 +60,31 @@ namespace radar_sorting::main_select {
                     merge = true;
                 }
                 if (merge) {
-                    rf[i] += rf[j];
-                    doa[i] += doa[j];
-                    count[i] += count[j];
-                    for (auto idx : index[j]) {
-                        labels[idx] = i;
+                    changed = true;
+                    rf[label1] += rf[label2];
+                    doa[label1] += doa[label2];
+                    count[label1] += count[label2];
+                    for (auto idx : out[label2]) {
+                        labels[idx] = label1;
                     }
-                    count[j] = 0;
+                    count[label2] = 0;
                 }
             }
         }
-        std::vector<std::vector<int>> res;
-        res.resize(index.size());
-        for (size_t i = 0; i < count.size(); i++) {
-            res.push_back({});
+        if (!changed) {
+            return;
+        }
+        for (size_t i = 0; i < out.size(); i++) {
             if (count[i] > 0) {
-                res[i].reserve(count[i]);
+                out[i].clear();
+                out[i].reserve(count[i]);
+            } else {
+                out[i].resize(0);
             }
         }
         for (size_t i = 0; i < labels.size(); i++) {
-            res[labels[i]].push_back(i);
+            out[labels[i]].push_back(i);
         }
-        return res;
     }
 
     void run(
@@ -131,11 +133,15 @@ namespace radar_sorting::main_select {
             data[row][1] = (stream[row]->PA - pa_min) / pa_ptp;
             data[row][2] = (stream[row]->DOA - doa_min) / doa_ptp;
         }
-        // run dbscan clustering
-        DBSCAN<double> dbscan(data, config.dbscan.eps, config.dbscan.min_samples);
-        dbscan.run();
         // split index by cluster labels
-        auto splits = merge_clusters(stream, dbscan);
+        std::vector<std::vector<int>> splits;
+        {
+            // run dbscan clustering
+            DBSCAN<double> dbscan(data, config.dbscan.eps, config.dbscan.min_samples);
+            dbscan.run();
+            merge_clusters(stream, dbscan, splits);
+        }
+        assert(!splits.empty() && "splits should not be empty");
         // get toa sequance from pdw stream
         std::vector<double> toa;
         toa.reserve(stream.size());
