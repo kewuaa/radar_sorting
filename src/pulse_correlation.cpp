@@ -79,7 +79,7 @@ namespace radar_sorting::pulse_correlation {
     bool judge_overlap(const RawPulseStream& stream1, const RawPulseStream& stream2) {
         for (auto& chain1 : stream1) {
             for (auto& chain2 : stream2) {
-                if (chain1.back() < chain2[0] && chain1[0] > chain2.back()) {
+                if (!(chain1.back() < chain2[0] || chain1[0] > chain2.back())) {
                     return true;
                 }
             }
