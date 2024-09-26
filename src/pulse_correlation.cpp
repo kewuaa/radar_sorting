@@ -29,9 +29,9 @@ namespace radar_sorting::pulse_correlation {
             }
         }
         fftw_free(out);
-        auto t = (int)std::round((double)pri.size() / max_i);
-        auto t_num = pri.size() / t;
-        return std::accumulate(pri.begin(), pri.begin() + t_num * t, 0.) / t_num;
+        auto t = (double)pri.size() / max_i;
+        auto t_num = (double)pri.size() / t;
+        return std::accumulate(pri.begin(), pri.begin() + int(t_num * t), 0.) / t_num;
     }
 
     std::vector<StatBin> cal_stat(
