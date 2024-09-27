@@ -157,7 +157,11 @@ namespace radar_sorting::param_extract {
             return {mean, mean, mean, {mean}};
         }
         // normalize
-        auto rf_norm = rf_;
+        auto rf_norm = rmoutliers(rf_);
+        min_max = std::minmax_element(rf_norm.begin(), rf_norm.end());
+        min = *min_max.first;
+        max = *min_max.second;
+        ptp = max - min;
         std::for_each(
             rf_norm.begin(),
             rf_norm.end(),
