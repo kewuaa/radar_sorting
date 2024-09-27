@@ -67,7 +67,7 @@ namespace radar_sorting::param_extract {
         }
         auto dtoa = diff(toa);
         std::vector<double> dtoa_;
-        if ((int)dtoa.size() > config.filter_threshold) {
+        if ((int)dtoa.size() > config.rmoutliers_threshold) {
             dtoa_ = rmoutliers(dtoa);
         } else {
             dtoa_.reserve(dtoa.size());
@@ -126,21 +126,26 @@ namespace radar_sorting::param_extract {
             auto v = rf[0];
             return {v, v, v, {v}};
         }
-        std::vector<double> rf_ = rmoutliers(rf);
-        if (rf_.empty()) {
-            double s = 0.;
-            double min = rf[0];
-            double max = rf[0];
-            for (auto v : rf) {
-                s += v;
-                if (v < min) {
-                    min = v;
+        std::vector<double> rf_;
+        if ((int)rf.size() > config.rmoutliers_threshold) {
+            rf_ = rmoutliers(rf);
+            if (rf_.empty()) {
+                double s = 0.;
+                double min = rf[0];
+                double max = rf[0];
+                for (auto v : rf) {
+                    s += v;
+                    if (v < min) {
+                        min = v;
+                    }
+                    if (v > max) {
+                        max = v;
+                    }
                 }
-                if (v > max) {
-                    max = v;
-                }
+                return {min, s / rf.size(), max, rf};
             }
-            return {min, s / rf.size(), max, rf};
+        } else {
+            rf_ = rf;
         }
         auto min_max = std::minmax_element(rf_.begin(), rf_.end());
         auto min = *min_max.first;
@@ -183,23 +188,26 @@ namespace radar_sorting::param_extract {
             auto v = pw[0];
             return {v, v, v, {v}};
         }
-        std::vector<double> pw_ = rmoutliers(pw);
-        if (pw_.empty()) {
-            double s = 0.;
-            double min = pw[0];
-            double max = pw[0];
-            for (auto v : pw) {
-                s += v;
-                if (v < min) {
-                    min = v;
+        std::vector<double> pw_;
+        if ((int)pw.size() > config.rmoutliers_threshold) {
+            pw_ = rmoutliers(pw);
+            if (pw_.empty()) {
+                double s = 0.;
+                double min = pw[0];
+                double max = pw[0];
+                for (auto v : pw) {
+                    s += v;
+                    if (v < min) {
+                        min = v;
+                    }
+                    if (v > max) {
+                        max = v;
+                    }
                 }
-                if (v > max) {
-                    max = v;
-                }
+                return { min, s / pw.size(), max, pw };
             }
-            return {
-                min, s / pw.size(), max, pw
-            };
+        } else {
+            pw_ = pw;
         }
         auto min_max = std::minmax_element(pw_.begin(), pw_.end());
         auto min = *min_max.first;

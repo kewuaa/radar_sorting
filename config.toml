@@ -29,7 +29,7 @@ pulse_num_threshold = 4 # 脉冲提取阈值
 
 # 参数提取中 PRI 的相关配置
 [param_extract.pri]
-filter_threshold = 1000     # 对 PRI 进行预处理时，根据脉冲数量与该阈值的比较，判断应该进行剔除异常值还是直接筛选一定范围内 PRI
+rmoutliers_threshold = 1000
 # 筛选 PRI 的范围
 min_pri = 3
 max_pri = 6000
@@ -43,6 +43,7 @@ max_cluster_num = 32                        # 最大容许聚类数，超出则�
 
 # 参数提取中 RF 的相关配置
 [param_extract.rf]
+rmoutliers_threshold = 1000
 ptp_threshold = 15      # 计算最大最小值差值时设定的阈值
 pdf_threshold = 0.9     # 进核密度估计时，计算最大概率密度时设定的阈值
 
@@ -53,6 +54,7 @@ max_cluster_num = 32                        # 最大容许聚类数，超出则�
 
 # 参数提取中 PW 的相关配置
 [param_extract.pw]
+rmoutliers_threshold = 1000
 ptp_threshold = 1       # 计算最大最小值差值时设定的阈值
 
 # 参数提取中 PW 的中心提取步骤的相关配置

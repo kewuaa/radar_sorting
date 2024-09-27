@@ -92,7 +92,7 @@ namespace radar_sorting::config {
     DEFINE_CONFIG(
         ExtractPRIConfig,
         (ExtractCentersConfig, extract_centers),
-        (int64_t, filter_threshold),
+        (int64_t, rmoutliers_threshold),
         (double, min_pri),
         (double, max_pri),
         (double, ptp_threshold),
@@ -102,6 +102,7 @@ namespace radar_sorting::config {
     DEFINE_CONFIG(
         ExtractRFConfig,
         (ExtractCentersConfig, extract_centers),
+        (int64_t, rmoutliers_threshold),
         (double, ptp_threshold),
         (double, pdf_threshold)
     )
@@ -109,6 +110,7 @@ namespace radar_sorting::config {
     DEFINE_CONFIG(
         ExtractPWConfig,
         (ExtractCentersConfig, extract_centers),
+        (int64_t, rmoutliers_threshold),
         (double, ptp_threshold)
     )
 
