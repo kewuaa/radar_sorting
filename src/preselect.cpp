@@ -1,6 +1,8 @@
 #include <cmath>
 #include <optional>
 
+#include "tiny_thread_pool.hpp"
+
 #include "utils.hpp"
 #include "preselect.hpp"
 
@@ -75,12 +77,28 @@ namespace radar_sorting::preselect {
         labels.resize(stream.size(), -1);
         int label_num = 0;
 
+        TinyThreadPool pool{(int)std::thread::hardware_concurrency()};
+        std::vector<std::future<void>> futs;
+        std::mutex lock;
         for (auto& edw : edw_lib) {
-            auto index = preselect_single_edw(stream, edw, config);
-            if (index) {
-                list_set(labels, *index, label_num);
-                label_num += 1;
-            }
+            auto fut = pool.submit(
+                [&stream, &labels, &config, &edw, &label_num, &lock]() {
+                    auto index = preselect_single_edw(stream, edw, config);
+                    if (index) {
+                        int label;
+                        {
+                            std::lock_guard<std::mutex> guard{lock};
+                            label = label_num;
+                            label_num += 1;
+                        }
+                        list_set(labels, *index, label);
+                    }
+                }
+            );
+            futs.push_back(std::move(fut));
+        }
+        for (auto& fut : futs) {
+            fut.get();
         }
         return label_num;
     }
