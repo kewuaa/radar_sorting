@@ -28,7 +28,12 @@ namespace radar_sorting::edw_update {
     }
 
     void run(EDWLib& edw_lib, const EDW& edw, const EDWUpdateConfig& config) {
-        if (edw.pri.list.empty() || (int64_t)edw.used_pdw_num <= config.threshold) {
+        if (
+                edw.pri.list.empty()
+                || (int64_t)edw.used_pdw_num <= config.threshold
+                || edw.rf.list.empty()
+                || edw.pw.list.empty()
+        ) {
             return;
         }
         for (auto& item : edw_lib) {
