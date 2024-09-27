@@ -2,6 +2,7 @@
 #ifndef _UTILS_HPP_
 #define _UTILS_HPP_
 #include <stdexcept>
+#include <functional>
 #include <algorithm>
 #include <vector>
 #include <cmath>
@@ -65,7 +66,7 @@ T center(const std::vector<T>& array) noexcept {
 
 
 template<typename T>
-std::pair<std::vector<int>, std::vector<T>> rmoutliers(const std::vector<T>& array) {
+std::function<bool(T)> cal_outliers_params(const std::vector<T>& array) {
     if (array.empty()) {
         throw std::runtime_error("array could not be empty");
     }
@@ -82,18 +83,22 @@ std::pair<std::vector<int>, std::vector<T>> rmoutliers(const std::vector<T>& arr
     double c = 1.4826022185056018;
     double mad = (c * center(diff));
     double threshold = std::max(mad * 3., 1e-9);
-    std::vector<int> index;
+    return [median, threshold](T v) {
+        return std::abs(median - v) > threshold;
+    };
+}
+
+
+template<typename T>
+std::vector<T> rmoutliers(const std::vector<T>& array) {
+    auto if_outlier = cal_outliers_params(array);
     std::vector<T> values;
     for (size_t i = 0; i < array.size(); i++) {
-        if (std::abs(array[i] - median) < threshold) {
-            index.push_back(i);
+        if (!if_outlier(array[i])) {
             values.push_back(array[i]);
         }
     }
-    return std::make_pair(
-        std::move(index),
-        std::move(values)
-    );
+    return values;
 }
 
 

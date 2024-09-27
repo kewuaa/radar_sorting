@@ -68,8 +68,7 @@ namespace radar_sorting::param_extract {
         auto dtoa = diff(toa);
         std::vector<double> dtoa_;
         if ((int)dtoa.size() > config.filter_threshold) {
-            auto res = rmoutliers(dtoa);
-            dtoa_ = std::move(res.second);
+            dtoa_ = rmoutliers(dtoa);
         } else {
             dtoa_.reserve(dtoa.size());
             for (auto v : dtoa) {
@@ -98,7 +97,7 @@ namespace radar_sorting::param_extract {
                 .list = std::move(dtoa),
             };
         }
-        dtoa_ = rmoutliers(dtoa_).second;
+        dtoa_ = rmoutliers(dtoa_);
         auto min_max = std::minmax_element(dtoa_.begin(), dtoa_.end());
         auto ptp = *min_max.second - *min_max.first;
         if (ptp < config.ptp_threshold) {
@@ -127,8 +126,7 @@ namespace radar_sorting::param_extract {
             auto v = rf[0];
             return {v, v, v, {v}};
         }
-        auto res = rmoutliers(rf);
-        std::vector<double> rf_ = std::move(res.second);
+        std::vector<double> rf_ = rmoutliers(rf);
         if (rf_.empty()) {
             double s = 0.;
             double min = rf[0];
@@ -185,8 +183,7 @@ namespace radar_sorting::param_extract {
             auto v = pw[0];
             return {v, v, v, {v}};
         }
-        auto res = rmoutliers(pw);
-        std::vector<double> pw_ = std::move(res.second);
+        std::vector<double> pw_ = rmoutliers(pw);
         if (pw_.empty()) {
             double s = 0.;
             double min = pw[0];
