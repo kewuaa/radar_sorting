@@ -18,7 +18,7 @@ namespace radar_sorting::preselect {
         for (size_t i = 0; i < stream.size(); i++) {
             bool rf_satisfy = false;
             for (auto rf : edw.rf) {
-                auto diff = std::abs(rf - stream[i].RF);
+                auto diff = std::abs(rf - stream[i].rf);
                 if (diff < rf_width) {
                     rf_satisfy = true;
                     break;
@@ -26,7 +26,7 @@ namespace radar_sorting::preselect {
             }
             bool pw_satisfy = false;
             for (auto pw : edw.pw) {
-                auto diff = std::abs(pw - stream[i].PW);
+                auto diff = std::abs(pw - stream[i].pw);
                 if (diff < pw_width) {
                     pw_satisfy = true;
                     break;
@@ -50,7 +50,7 @@ namespace radar_sorting::preselect {
         }
         int count = 0;
         for (size_t i = 1; i < index.size(); i++) {
-            double dtoa = stream[index[i]].TOA - stream[index[i-1]].TOA;
+            double dtoa = stream[index[i]].toa - stream[index[i-1]].toa;
             for (auto pri : edw.pri) {
                 auto diff = std::abs(dtoa - pri);
                 if (diff < config.pri_toler) {

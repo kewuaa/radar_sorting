@@ -38,7 +38,7 @@ namespace radar_sorting::data {
         }
         while (std::getline(file, line)) {
             auto pdw = parse_line(line);
-            if (pdw.TOA > end) {
+            if (pdw.toa > end) {
                 cache = std::make_optional(pdw);
                 break;
             }

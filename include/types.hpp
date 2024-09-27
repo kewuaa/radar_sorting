@@ -7,12 +7,12 @@
 
 namespace radar_sorting {
     struct PDW {
-        double TOA;
-        double DOA;
-        double RF;
-        double PW;
-        double PA;
-        uint64_t ID;
+        double toa;
+        double doa;
+        double rf;
+        double pw;
+        double pa;
+        uint64_t id;
     };
 
     using PDWStream = std::vector<PDW>;

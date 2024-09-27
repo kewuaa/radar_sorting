@@ -225,16 +225,16 @@ namespace radar_sorting::param_extract {
         pw.reserve(stream.size());
         id_list.reserve(stream.size());
         double pa_sum = 0.;
-        double base_doa = stream[0]->DOA;
+        double base_doa = stream[0]->doa;
         double doa_offset = 0.;
         for (size_t i = 0; i < stream.size(); i++) {
-            toa.push_back(stream[i]->TOA);
-            doa.push_back(stream[i]->DOA);
-            rf.push_back(stream[i]->RF);
-            pw.push_back(stream[i]->PW);
-            id_list.push_back(stream[i]->ID);
-            pa_sum += stream[i]->PA;
-            auto offset = stream[i]->DOA - base_doa;
+            toa.push_back(stream[i]->toa);
+            doa.push_back(stream[i]->doa);
+            rf.push_back(stream[i]->rf);
+            pw.push_back(stream[i]->pw);
+            id_list.push_back(stream[i]->id);
+            pa_sum += stream[i]->pa;
+            auto offset = stream[i]->doa - base_doa;
             if (offset > 180.) {
                 offset -= 360.;
             } else if (offset < -180.) {

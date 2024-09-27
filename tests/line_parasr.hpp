@@ -15,11 +15,11 @@ inline PDW parse_line(std::string line) {
         values.push_back(std::stod(v));
     }
     return PDW {
-        .TOA = values[0] / 1e3,
-        .DOA = values[2],
-        .RF = values[3],
-        .PW = values[4],
-        .PA = values[5],
-        .ID = (uint64_t)values[1]
+        .toa = values[0] / 1e3,
+        .doa = values[2],
+        .rf = values[3],
+        .pw = values[4],
+        .pa = values[5],
+        .id = (uint64_t)values[1]
     };
 }
