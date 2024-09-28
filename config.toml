@@ -45,7 +45,8 @@ max_cluster_num = 32                        # 最大容许聚类数，超出则�
 [param_extract.rf]
 rmoutliers_threshold = 1000
 ptp_threshold = 15      # 计算最大最小值差值时设定的阈值
-pdf_threshold = 0.9     # 进核密度估计时，计算最大概率密度时设定的阈值
+min_pdf = 0.9     # 进核密度估计时，计算最大概率密度时设定的阈值
+max_pdf = 1.0
 
 # 参数提取中 RF 的中心提取步骤的相关配置
 [param_extract.rf.extract_centers]

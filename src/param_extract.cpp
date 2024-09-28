@@ -176,7 +176,7 @@ namespace radar_sorting::param_extract {
                 max_pdf = pdf;
             }
         }
-        if (max_pdf >= config.pdf_threshold && max_pdf <= 1.) {
+        if (max_pdf >= config.min_pdf && max_pdf < config.max_pdf) {
             auto mean = (min + max) / 2.;
             return {min, mean, max, {}};
         }

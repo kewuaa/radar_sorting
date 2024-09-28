@@ -104,7 +104,8 @@ namespace radar_sorting::config {
         (ExtractCentersConfig, extract_centers),
         (int64_t, rmoutliers_threshold),
         (double, ptp_threshold),
-        (double, pdf_threshold)
+        (double, min_pdf),
+        (double, max_pdf)
     )
 
     DEFINE_CONFIG(
