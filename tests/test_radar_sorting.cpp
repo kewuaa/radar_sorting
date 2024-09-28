@@ -104,7 +104,7 @@ class EDWData {
         }
 };
 #else
-void write_info(std::ofstream& f, const Detail& detail, const char* name) {
+void write_info(std::ofstream& f, const EDW::Detail& detail, const char* name) {
         f << name << ": MIN: " << detail.min << " MEAN: " << detail.mean << " MAX: " << detail.max << " LIST SIZE: " << detail.list.size() << " LIST: [ ";
         for (auto v : detail.list) {
             f << v << " ";
