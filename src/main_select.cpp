@@ -153,6 +153,13 @@ namespace radar_sorting::main_select {
             if (clusters[i].empty()) {
                 continue;
             }
+            if ((int)clusters[i].size() <= config.min_jitter_num) {
+                for (auto pulse : clusters[i]) {
+                    *labels[pulse] = label_num;
+                }
+                label_num += 1;
+                continue;
+            }
             int count = 0;
             // do pulse correlation
             auto pulse_stream_list = pulse_correlation::run(toa, &clusters[i], config.pulse_correlation);
