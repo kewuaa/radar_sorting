@@ -25,7 +25,6 @@ clustering = cmake.subproject('clustering', options: clustering_opts)
 
 clustering_dep = clustering.dependency('clustering_header_lib')
 tomlplusplus_dep = dependency('tomlplusplus')
-kdepp_dep = dependency('kdepp')
 tiny_thread_pool_dep = dependency('tiny_thread_pool')
 fftw_dep = dependency('fftw3', required: false)
 
@@ -104,7 +103,7 @@ param_extract_lib = library(
     'src/edw.cpp'
   ],
   include_directories: include_dirs,
-  dependencies: [clustering_dep, tomlplusplus_dep, kdepp_dep],
+  dependencies: [clustering_dep, tomlplusplus_dep],
   gnu_symbol_visibility: 'hidden'
 )
 

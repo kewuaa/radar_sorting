@@ -1,7 +1,0 @@
-[wrap-git]
-url = https://github.com/duncanmcn/kdepp.git
-revision = master
-depth = 1
-
-[provide]
-kdepp = kdepp_dep

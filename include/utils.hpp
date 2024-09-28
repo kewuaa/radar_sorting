@@ -8,6 +8,50 @@
 #include <cmath>
 
 
+template<typename T>
+T center(const std::vector<T>& array) noexcept {
+    int i = array.size() / 2;
+    return array.size() % 2 == 0 ?
+        (array[i] + array[i-1]) / 2. : array[i];
+}
+
+
+template<typename T>
+std::function<double(T)> gaussian_kde(const std::vector<T>& array) {
+    // (4/((d+2)*n))**(1./(d+4))
+    // 1D scotts bandwidth
+    double bandwidth = std::pow(4./(3.*array.size()), 0.2);
+    double mad;
+    {
+        auto copy = array;
+        std::sort(copy.begin(), copy.end());
+        auto median = center(copy);
+        std::for_each(
+            copy.begin(),
+            copy.end(),
+            [median](auto& v) {
+                v =  std::abs(v - median);
+            }
+        );
+        std::sort(copy.begin(), copy.end());
+        mad = center(copy);
+    }
+    auto sig = mad / 0.6745;
+    bandwidth *= sig;
+
+    double norm = std::pow(2 * M_PI, -0.5);
+    return [&array, bandwidth, norm](T x) {
+        double sum = 0.;
+        for (auto v : array) {
+            auto residual = v - x;
+            residual /= bandwidth;
+            sum += norm * std::exp(-0.5 * residual * residual);
+        }
+        return sum / array.size() / bandwidth;
+    };
+}
+
+
 template<typename LabelT>
 std::vector<std::vector<int>> split_by_labels(const std::vector<LabelT>& labels, int label_num) {
     std::vector<std::vector<int>> splits;
@@ -54,14 +98,6 @@ std::vector<T> diff(const std::vector<T>& array, const std::vector<int>& index) 
         res.push_back(array[index[i]] - array[index[i-1]]);
     }
     return res;
-}
-
-
-template<typename T>
-T center(const std::vector<T>& array) noexcept {
-    int i = array.size() / 2;
-    return array.size() % 2 == 0 ?
-        (array[i] + array[i-1]) / 2. : array[i];
 }
 
 

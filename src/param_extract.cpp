@@ -1,6 +1,5 @@
 #include <cstring>
 
-#include "kdepp/kde.h"
 #include "clustering/dbscan.h"
 
 #include "param_extract.hpp"
@@ -169,15 +168,15 @@ namespace radar_sorting::param_extract {
                 v = (v - min) / ptp;
             }
         );
-        kdepp::Kde1d_d kde(rf_norm);
+        auto kde = gaussian_kde(rf_norm);
         double max_pdf = 0.;
         for (double point = 0.01; point < 1; point += 0.01) {
-            auto pdf = kde.eval(point);
+            auto pdf = kde(point);
             if (pdf > max_pdf) {
                 max_pdf = pdf;
             }
         }
-        if (max_pdf > config.ptp_threshold) {
+        if (max_pdf >= config.pdf_threshold && max_pdf <= 1.) {
             auto mean = (min + max) / 2.;
             return {min, mean, max, {}};
         }
