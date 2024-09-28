@@ -176,9 +176,11 @@ namespace radar_sorting::main_select {
                         cor_label.push_back(labels[pulse]);
                     }
                 }
-                auto res = rmoutliers(remain_part);
-                for (auto i : res.first) {
-                    *cor_label[i] = label_num;
+                auto if_outlier = cal_outliers_params(remain_part);
+                for (size_t i = 0; i < remain_part.size(); i++) {
+                    if (!if_outlier(remain_part[i])) {
+                        *cor_label[i] = label_num;
+                    }
                 }
                 label_num += 1;
             }
