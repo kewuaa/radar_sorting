@@ -16,6 +16,7 @@ namespace radar_sorting {
         std::vector<EDW> edws;
         int label_num = 0;
         int preselect_label_num = 0;
+        std::vector<const EDWLibItem*> preselect_used_edw;
         std::vector<int> labels;
         labels.resize(stream.size(), -1);
         if (edw_lib.empty()) {
@@ -38,7 +39,8 @@ namespace radar_sorting {
             );
         } else {
             printf("run preselect first\n");
-            label_num = preselect_label_num = preselect::run(stream, labels, edw_lib, config.preselect);
+            preselect_used_edw = preselect::run(stream, labels, edw_lib, config.preselect);
+            label_num = preselect_label_num = preselect_used_edw.size();
             printf("successfully preselected %d\n", preselect_label_num);
             std::vector<int*> labels_ref;
             PDWStreamRef stream_ref;
@@ -69,10 +71,18 @@ namespace radar_sorting {
             if (splits[label].empty()) {
                 continue;
             }
-            edws.push_back(param_extract::run(splits[label], config.param_extract));
+            edws.push_back(param_extract::run(
+                splits[label],
+                config.param_extract,
+                preselect_used_edw[label]
+            ));
         }
         for (int label = preselect_label_num; label < label_num; label++) {
-            auto edw = param_extract::run(splits[label], config.param_extract);
+            auto edw = param_extract::run(
+                splits[label],
+                config.param_extract,
+                nullptr
+            );
             edw_update::run(edw_lib, edw, config.edw_update);
             edws.push_back(std::move(edw));
         }

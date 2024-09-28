@@ -224,28 +224,58 @@ namespace radar_sorting::param_extract {
         return extract_centers(pw_, config.extract_centers);
     }
 
-    EDW run(const PDWStreamRef& stream, const ParamExtractConfig& config) {
+    EDW run(const PDWStreamRef& stream, const ParamExtractConfig& config, const EDWLibItem* used_edw) {
         if (stream.empty()) {
             throw std::runtime_error("empty PDW stream");
         }
-        std::vector<double> toa, doa, rf, pw;
+        EDW::Detail pri_detail;
+        if (used_edw && used_edw->pri.size() == 1) {
+            pri_detail.min = pri_detail.max = pri_detail.mean = used_edw->pri[0];
+            pri_detail.list = {used_edw->pri[0]};
+        } else {
+            std::vector<double> toa;
+            toa.reserve(stream.size());
+            for (auto pdw : stream) {
+                toa.push_back(pdw->toa);
+            }
+            pri_detail = extract_pri(toa, config.pri);
+        }
+        EDW::Detail rf_detail;
+        if (used_edw && used_edw->rf.size() == 1) {
+            rf_detail.min = rf_detail.max = rf_detail.mean = used_edw->rf[0];
+            rf_detail.list = {used_edw->rf[0]};
+        } else {
+            std::vector<double> rf;
+            rf.reserve(stream.size());
+            for (auto pdw : stream) {
+                rf.push_back(pdw->rf);
+            }
+            rf_detail = extract_rf(rf, config.rf);
+        }
+        EDW::Detail pw_detail;
+        if (used_edw && used_edw->pw.size() == 1) {
+            pw_detail.min = pw_detail.max = pw_detail.mean = used_edw->pw[0];
+            pw_detail.list = {used_edw->pw[0]};
+        } else {
+            std::vector<double> pw;
+            pw.reserve(stream.size());
+            for (auto pdw : stream) {
+                pw.push_back(pdw->pw);
+            }
+            pw_detail = extract_pw(pw, config.pw);
+        }
+        std::vector<double> doa;
         std::vector<uint64_t> id_list;
-        toa.reserve(stream.size());
         doa.reserve(stream.size());
-        rf.reserve(stream.size());
-        pw.reserve(stream.size());
         id_list.reserve(stream.size());
         double pa_sum = 0.;
         double base_doa = stream[0]->doa;
         double doa_offset = 0.;
-        for (size_t i = 0; i < stream.size(); i++) {
-            toa.push_back(stream[i]->toa);
-            doa.push_back(stream[i]->doa);
-            rf.push_back(stream[i]->rf);
-            pw.push_back(stream[i]->pw);
-            id_list.push_back(stream[i]->id);
-            pa_sum += stream[i]->pa;
-            auto offset = stream[i]->doa - base_doa;
+        for (auto pdw : stream) {
+            doa.push_back(pdw->doa);
+            id_list.push_back(pdw->id);
+            pa_sum += pdw->pa;
+            auto offset = pdw->doa - base_doa;
             if (offset > 180.) {
                 offset -= 360.;
             } else if (offset < -180.) {

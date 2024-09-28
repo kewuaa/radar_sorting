@@ -9,7 +9,7 @@
 
 
 namespace radar_sorting::preselect {
-    DLL_EXPORT int run(
+    DLL_EXPORT std::vector<const EDWLibItem*> run(
         const PDWStream& stream,
         std::vector<int>& labels,
         const EDWLib& edw_lib,
