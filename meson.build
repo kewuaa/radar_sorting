@@ -99,7 +99,10 @@ main_select_lib = library(
 
 param_extract_lib = library(
   'param_extract',
-  sources: ['src/param_extract.cpp'],
+  sources: [
+    'src/param_extract.cpp',
+    'src/edw.cpp'
+  ],
   include_directories: include_dirs,
   dependencies: [clustering_dep, tomlplusplus_dep, kdepp_dep],
   gnu_symbol_visibility: 'hidden'
@@ -107,7 +110,10 @@ param_extract_lib = library(
 
 edw_update_lib = library(
   'edw_update',
-  sources: ['src/edw_update.cpp'],
+  sources: [
+    'src/edw_update.cpp',
+    'src/edw.cpp'
+  ],
   include_directories: include_dirs,
   dependencies: [tomlplusplus_dep],
   gnu_symbol_visibility: 'hidden'
@@ -115,7 +121,10 @@ edw_update_lib = library(
 
 radar_sorting_lib = library(
   'radar_sorting',
-  sources: ['src/radar_sorting.cpp'],
+  sources: [
+    'src/radar_sorting.cpp',
+    'src/edw.cpp'
+  ],
   include_directories: include_dirs,
   link_with: [
     preselect_lib,

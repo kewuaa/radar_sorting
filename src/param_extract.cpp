@@ -10,7 +10,7 @@
 namespace radar_sorting::param_extract {
     using namespace radar_sorting::config;
 
-    Detail extract_centers(const std::vector<double>& array, const ExtractCentersConfig& config) {
+    EDW::Detail extract_centers(const std::vector<double>& array, const ExtractCentersConfig& config) {
         NDArray<double, 2> data({array.size(), 1});
         std::memcpy(data.data(), array.data(), sizeof(double) * array.size());
         DBSCAN<double> dbscan(data, config.dbscan.eps, config.dbscan.min_samples);
@@ -51,14 +51,14 @@ namespace radar_sorting::param_extract {
         }
         auto min_max = std::minmax_element(centers.begin(), centers.end());
         return {
-            .min = *min_max.first,
-            .mean = sum / size,
-            .max = *min_max.second,
-            .list = std::move(centers)
+            *min_max.first,
+            sum / size,
+            *min_max.second,
+            std::move(centers)
         };
     }
 
-    Detail extract_pri(std::vector<double> toa, ExtractPRIConfig config) {
+    EDW::Detail extract_pri(std::vector<double> toa, ExtractPRIConfig config) {
         if (toa.empty()) {
             throw std::runtime_error("empty toa");
         }
@@ -91,10 +91,10 @@ namespace radar_sorting::param_extract {
                 }
             }
             return {
-                .min = min,
-                .mean = s / dtoa.size(),
-                .max = max,
-                .list = std::move(dtoa),
+                min,
+                s / dtoa.size(),
+                max,
+                std::move(dtoa),
             };
         }
         dtoa_ = rmoutliers(dtoa_);
@@ -109,16 +109,16 @@ namespace radar_sorting::param_extract {
         if (ptp / dtoa_.size() < config.hist_ptp_threshold) {
             auto mean = (*min_max.first + *min_max.second) / 2.;
             return {
-                .min = *min_max.first,
-                .mean = mean,
-                .max = *min_max.second,
-                .list = {}
+                *min_max.first,
+                mean,
+                *min_max.second,
+                {}
             };
         }
         return extract_centers(dtoa_, config.extract_centers);
     }
 
-    Detail extract_rf(const std::vector<double>& rf, const ExtractRFConfig& config) {
+    EDW::Detail extract_rf(const std::vector<double>& rf, const ExtractRFConfig& config) {
         if (rf.empty()) {
             throw std::runtime_error("empty rf");
         }
@@ -142,7 +142,7 @@ namespace radar_sorting::param_extract {
                         max = v;
                     }
                 }
-                return {min, s / rf.size(), max, rf};
+                return {min, s / rf.size(), max, std::vector<double>(rf)};
             }
         } else {
             rf_ = rf;
@@ -184,7 +184,7 @@ namespace radar_sorting::param_extract {
         return extract_centers(rf_, config.extract_centers);
     }
 
-    Detail extract_pw(const std::vector<double>& pw, const ExtractPWConfig& config) {
+    EDW::Detail extract_pw(const std::vector<double>& pw, const ExtractPWConfig& config) {
         if (pw.empty()) {
             throw std::runtime_error("empty pw");
         }
@@ -208,7 +208,7 @@ namespace radar_sorting::param_extract {
                         max = v;
                     }
                 }
-                return { min, s / pw.size(), max, pw };
+                return { min, s / pw.size(), max, std::vector<double>(pw) };
             }
         } else {
             pw_ = pw;
@@ -261,13 +261,13 @@ namespace radar_sorting::param_extract {
             doa_mean += 360.;
         }
         return {
-            .pri = extract_pri(toa, config.pri),
-            .rf = extract_rf(rf, config.rf),
-            .pw = extract_pw(pw, config.pw),
-            .doa = doa_mean,
-            .pa = pa_sum / stream.size(),
-            .used_pdw_num = stream.size(),
-            .id_list = std::move(id_list)
+            std::move(pri_detail),
+            std::move(rf_detail),
+            std::move(pw_detail),
+            doa_mean,
+            pa_sum / stream.size(),
+            stream.size(),
+            std::move(id_list)
         };
     }
 }
