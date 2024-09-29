@@ -1,7 +1,11 @@
 #include <cmath>
 #include <optional>
 
+#ifdef DEBUG
+#include <cstdio>
+#else
 #include "tiny_thread_pool.hpp"
+#endif
 
 #include "utils.hpp"
 #include "preselect.hpp"
@@ -76,10 +80,28 @@ namespace radar_sorting::preselect {
     ) {
         labels.resize(stream.size(), -1);
         std::vector<const EDWLibItem*> used_edw;
+        used_edw.resize(edw_lib.size(), nullptr);
         int label_num = 0;
 
-        TinyThreadPool pool{(int)std::thread::hardware_concurrency()};
+#ifdef DEBUG
+        for (auto& edw : edw_lib) {
+            auto index = preselect_single_edw(stream, edw, config);
+            if (index) {
+                std::printf("preselect %ld\n", index->size());
+                list_set(labels, *index, label_num);
+                used_edw[label_num] = &edw;
+                label_num += 1;
+            }
+        }
+#else
+        TinyThreadPool pool{
+            std::min(
+                (int)edw_lib.size(),
+                (int)(std::thread::hardware_concurrency() - 1)
+            ),
+        };
         std::vector<std::future<void>> futs;
+        futs.reserve(edw_lib.size());
         std::mutex lock;
         for (auto& edw : edw_lib) {
             auto fut = pool.submit(
@@ -91,8 +113,8 @@ namespace radar_sorting::preselect {
                             std::lock_guard<std::mutex> guard{lock};
                             label = label_num;
                             label_num += 1;
-                            used_edw.push_back(&edw);
                         }
+                        used_edw[label] = &edw;
                         list_set(labels, *index, label);
                     }
                 }
@@ -102,6 +124,8 @@ namespace radar_sorting::preselect {
         for (auto& fut : futs) {
             fut.get();
         }
+#endif
+        used_edw.resize(label_num);
         return used_edw;
     }
 }
