@@ -17,6 +17,7 @@ namespace radar_sorting::main_select {
     void merge_clusters(
         const PDWStreamRef& stream,
         const DBSCAN<double>& dbscan,
+        const MergeClustersConfig& config,
         std::vector<std::vector<int>>& out
     ) {
         int cluster_num = dbscan.nClusters();
@@ -56,12 +57,12 @@ namespace radar_sorting::main_select {
                 auto doa_diff = std::abs(doa1 - doa2);
                 auto rf_diff = std::abs(rf[label1]/count[label1] - rf[label2]/count[label2]);
                 bool merge = false;
-                if (doa_diff > 300 && rf_diff < 2000) {
+                if (doa_diff > 300 && rf_diff < config.edge_rf_toler) {
                     doa_diff = doa1 + doa2 - 360;
                     if (doa_diff < 10) {
                         merge = true;
                     }
-                } else if (doa_diff < 6 && rf_diff < 200) {
+                } else if (doa_diff < 6 && rf_diff < config.inner_rf_toler) {
                     merge = true;
                 }
                 if (merge) {
@@ -144,7 +145,7 @@ namespace radar_sorting::main_select {
             // run dbscan clustering
             DBSCAN<double> dbscan{data, config.dbscan.eps, (size_t)config.dbscan.min_samples};
             dbscan.run();
-            merge_clusters(stream, dbscan, clusters);
+            merge_clusters(stream, dbscan, config.merge_clusters, clusters);
         }
         assert(!clusters.empty() && "splits should not be empty");
         // get toa sequance from pdw stream

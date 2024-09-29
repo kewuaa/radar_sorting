@@ -15,6 +15,10 @@ min_jitter_num = 25     # 主分选过程中，剩余脉冲数量大于该值时
 eps = 0.15
 min_samples = 4
 
+[main_select.merge_clusters]
+inner_rf_toler = 200
+edge_rf_toler = 2000
+
 # 主分选中的脉冲关联算法的相关配置
 [main_select.pulse_correlation]
 # PRI 的搜索范围

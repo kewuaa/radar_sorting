@@ -131,6 +131,12 @@ namespace radar_sorting::config {
     )
 
     DEFINE_CONFIG(
+        MergeClustersConfig,
+        (double, inner_rf_toler),
+        (double, edge_rf_toler)
+    )
+
+    DEFINE_CONFIG(
         PulseCorrelationConfig,
         (double, min_pri),
         (double, max_pri),
@@ -143,8 +149,9 @@ namespace radar_sorting::config {
 
     DEFINE_CONFIG(
         MainSelectConfig,
-        (PulseCorrelationConfig, pulse_correlation),
         (DBSCANConfig, dbscan),
+        (MergeClustersConfig, merge_clusters),
+        (PulseCorrelationConfig, pulse_correlation),
         (int64_t, min_jitter_num)
     )
 
