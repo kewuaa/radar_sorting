@@ -41,7 +41,6 @@ namespace radar_sorting {
             printf("run preselect first\n");
             preselect_used_edw = preselect::run(stream, labels, edw_lib, config.preselect);
             label_num = preselect_label_num = preselect_used_edw.size();
-            printf("successfully preselected %d\n", preselect_label_num);
             std::vector<int*> labels_ref;
             PDWStreamRef stream_ref;
             for (size_t i = 0; i < labels.size(); i++) {
@@ -54,7 +53,6 @@ namespace radar_sorting {
                 printf("remain stream size: %ld\n", stream_ref.size());
                 printf("run main select\n");
                 main_select::run(stream_ref, labels_ref, label_num, config.main_select);
-                printf("main select %d\n", label_num - preselect_label_num);
             }
         }
         edws.reserve(label_num);

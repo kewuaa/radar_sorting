@@ -1,5 +1,10 @@
 #include <algorithm>
 #include <cmath>
+#ifdef DEBUG
+#define MAIN_SELECT_PRINT(NUM) std::printf("main select %ld\n", NUM)
+#else
+#define MAIN_SELECT_PRINT(NUM)
+#endif
 
 #include "clustering/dbscan.h"
 
@@ -169,6 +174,7 @@ namespace radar_sorting::main_select {
                     *labels[pulse] = label_num;
                 }
                 label_num += 1;
+                MAIN_SELECT_PRINT(pulse_stream.size());
             }
             // process remain pulse
             int remain_size = clusters[i].size() - count;
@@ -184,12 +190,15 @@ namespace radar_sorting::main_select {
                     }
                 }
                 auto if_outlier = cal_outliers_params(remain_part);
+                size_t num = 0;
                 for (size_t i = 0; i < remain_part.size(); i++) {
                     if (!if_outlier(remain_part[i])) {
                         *cor_label[i] = label_num;
+                        num += 1;
                     }
                 }
                 label_num += 1;
+                MAIN_SELECT_PRINT(num);
             }
         }
     }
