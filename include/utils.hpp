@@ -52,19 +52,6 @@ std::function<double(T)> gaussian_kde(const std::vector<T>& array) {
 }
 
 
-template<typename LabelT>
-std::vector<std::vector<int>> split_by_labels(const std::vector<LabelT>& labels, int label_num) {
-    std::vector<std::vector<int>> splits;
-    splits.resize(label_num);
-    for (size_t i = 0; i < labels.size(); i++) {
-        if (labels[i] < 0) {
-            continue;
-        }
-        splits[labels[i]].push_back(i);
-    }
-    return splits;
-}
-
 template<typename T>
 void list_set(std::vector<T>& array, const std::vector<int>& index, T v) {
     for (auto i : index) {
