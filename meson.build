@@ -145,7 +145,7 @@ radar_sorting_lib = library(
 
 test_kde = executable(
   'test_kde',
-  sources: ['tests/test_kdepp.cpp'],
+  sources: ['tests/test_kde.cpp'],
   include_directories: include_dirs,
 )
 
