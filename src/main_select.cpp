@@ -163,6 +163,7 @@ namespace radar_sorting::main_select {
                     *labels[pulse] = label_num;
                 }
                 label_num += 1;
+                MAIN_SELECT_PRINT(clusters[i].size());
                 continue;
             }
             int count = 0;
