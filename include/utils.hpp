@@ -96,15 +96,17 @@ std::function<bool(T)> cal_outliers_params(const std::vector<T>& array) {
     auto copy = array;
     std::sort(copy.begin(), copy.end());
     T median = center(copy);
-    std::vector<T> diff;
-    diff.reserve(copy.size());
-    for (auto v : copy) {
-        diff.push_back(std::abs(v - median));
-    }
-    std::sort(diff.begin(), diff.end());
+    std::for_each(
+        copy.begin(),
+        copy.end(),
+        [median](auto& v) {
+            v = std::abs(v - median);
+        }
+    );
+    std::sort(copy.begin(), copy.end());
     // c=-1/(sqrt(2)*erfcinv(3/2))
     double c = 1.4826022185056018;
-    double mad = (c * center(diff));
+    double mad = (c * center(copy));
     double threshold = std::max(mad * 3., 1e-9);
     return [median, threshold](T v) {
         return std::abs(median - v) > threshold;
