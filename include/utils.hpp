@@ -143,10 +143,16 @@ int hist_ptp(const std::vector<T>& array) {
     if (array.empty()) {
         throw std::runtime_error("array could not be empty");
     }
+    if (array.size() < 3) {
+        return 0;
+    }
     auto min_max_of_data = std::minmax_element(array.begin(), array.end());
     auto min = min_max_of_data.first;
     auto max = min_max_of_data.second;
     double width = (*max - *min) / 10.;
+    if (width < 1e-6) {
+        return 0;
+    }
     size_t stat[10] = {0};
     for (auto v : array) {
         int i = std::floor((v - *min) / width);
