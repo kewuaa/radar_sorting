@@ -149,7 +149,7 @@ int hist_ptp(const std::vector<T>& array) {
     double width = (*max - *min) / 10.;
     size_t stat[10] = {0};
     for (auto v : array) {
-        int i = floor((v - *min) / width);
+        int i = std::floor((v - *min) / width);
         if (i < 10) {
             stat[i] += 1;
         }

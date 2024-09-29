@@ -44,6 +44,7 @@ namespace radar_sorting::data {
             }
             res.push_back(pdw);
         }
+        res.shrink_to_fit();
         return res;
     }
 }
