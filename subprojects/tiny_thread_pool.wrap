@@ -1,7 +1,0 @@
-[wrap-git]
-url = https://github.com/kewuaa/tiny_thread_pool.git
-revision = master
-depth = 1
-
-[provide]
-tiny_thread_pool = tiny_thread_pool_dep

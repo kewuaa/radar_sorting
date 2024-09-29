@@ -1,10 +1,10 @@
 #include <cmath>
-#include <optional>
 
 #ifdef DEBUG
 #include <cstdio>
+#define PRESELECT_PRINT(NUM) std::printf("preselect %ld\n", NUM)
 #else
-#include "tiny_thread_pool.hpp"
+#define PRESELECT_PRINT(NUM)
 #endif
 
 #include "utils.hpp"
@@ -14,62 +14,49 @@
 namespace radar_sorting::preselect {
     using namespace radar_sorting::config;
 
-    std::vector<int> find_satisfy_index(
-        const PDWStream& stream,
+    bool belong(
+        const PDW& pdw,
         const EDWLibItem& edw,
         double rf_width,
         double pw_width
     ) {
-        std::vector<int> satisfy_index;
-        for (size_t i = 0; i < stream.size(); i++) {
-            bool rf_satisfy = false;
-            for (auto rf : edw.rf) {
-                auto diff = std::abs(rf - stream[i].rf);
-                if (diff < rf_width) {
-                    rf_satisfy = true;
-                    break;
-                }
-            }
-            bool pw_satisfy = false;
-            for (auto pw : edw.pw) {
-                auto diff = std::abs(pw - stream[i].pw);
-                if (diff < pw_width) {
-                    pw_satisfy = true;
-                    break;
-                }
-            }
-            if (rf_satisfy && pw_satisfy) {
-                satisfy_index.push_back(i);
+        bool rf_satisfy = false;
+        for (auto rf : edw.rf) {
+            auto diff = std::abs(rf - pdw.rf);
+            if (diff < rf_width) {
+                rf_satisfy = true;
+                break;
             }
         }
-        return satisfy_index;
+        bool pw_satisfy = false;
+        for (auto pw : edw.pw) {
+            auto diff = std::abs(pw - pdw.pw);
+            if (diff < pw_width) {
+                pw_satisfy = true;
+                break;
+            }
+        }
+        return rf_satisfy && pw_satisfy;
     }
 
-    std::optional<std::vector<int>> preselect_single_edw(
+    void mark_stream(
+        std::vector<int>& mark,
         const PDWStream& stream,
-        const EDWLibItem& edw,
-        const PreselectConfig& config
+        const EDWLib& edw_lib,
+        int begin,
+        int end,
+        double rf_width,
+        double pw_width
     ) {
-        auto index = find_satisfy_index(stream, edw, config.rf_width, config.pw_width);
-        if ((int)index.size() < config.min_size) {
-            return std::nullopt;
-        }
-        int count = 0;
-        for (size_t i = 1; i < index.size(); i++) {
-            double dtoa = stream[index[i]].toa - stream[index[i-1]].toa;
-            for (auto pri : edw.pri) {
-                auto diff = std::abs(dtoa - pri);
-                if (diff < config.pri_toler) {
-                    count += 1;
+        assert(stream.size() == mark.size() && "size of stream and mark must be the same");
+        for (int pdw_idx = begin; pdw_idx < end; pdw_idx++) {
+            for (size_t edw_idx = 0; edw_idx < edw_lib.size(); edw_idx++) {
+                if (belong(stream[pdw_idx], edw_lib[edw_idx], rf_width, pw_width)) {
+                    mark[pdw_idx] = edw_idx;
                     break;
                 }
             }
         }
-        double perc = (double)count / (double)(index.size() - 1);
-        if (perc > config.threshold) {
-            return std::make_optional(std::move(index));
-        }
-        return std::nullopt;
     }
 
     std::vector<const EDWLibItem*> run(
@@ -83,48 +70,45 @@ namespace radar_sorting::preselect {
         used_edw.resize(edw_lib.size(), nullptr);
         int label_num = 0;
 
-#ifdef DEBUG
-        for (auto& edw : edw_lib) {
-            auto index = preselect_single_edw(stream, edw, config);
-            if (index) {
-                std::printf("preselect %ld\n", index->size());
-                list_set(labels, *index, label_num);
-                used_edw[label_num] = &edw;
-                label_num += 1;
+        std::vector<int> edw_mark;
+        edw_mark.resize(stream.size(), -1);
+        mark_stream(edw_mark, stream, edw_lib, 0, stream.size(), config.rf_width, config.pw_width);
+
+        std::vector<std::vector<int>> splits;
+        splits.resize(edw_lib.size());
+        for (size_t i = 0; i < edw_mark.size(); i++) {
+            if (edw_mark[i] < 0) {
+                continue;
             }
+            splits[edw_mark[i]].push_back(i);
         }
-#else
-        TinyThreadPool pool{
-            std::min(
-                (int)edw_lib.size(),
-                (int)(std::thread::hardware_concurrency() - 1)
-            ),
-        };
-        std::vector<std::future<void>> futs;
-        futs.reserve(edw_lib.size());
-        std::mutex lock;
-        for (auto& edw : edw_lib) {
-            auto fut = pool.submit(
-                [&stream, &labels, &config, &edw, &label_num, &used_edw, &lock]() {
-                    auto index = preselect_single_edw(stream, edw, config);
-                    if (index) {
-                        int label;
-                        {
-                            std::lock_guard<std::mutex> guard{lock};
-                            label = label_num;
-                            label_num += 1;
-                        }
-                        used_edw[label] = &edw;
-                        list_set(labels, *index, label);
+
+        for (size_t i = 0; i < splits.size(); i++) {
+            const std::vector<int>& part = splits[i];
+            const EDWLibItem& edw = edw_lib[i];
+            if ((int)part.size() < config.min_size) {
+                continue;
+            }
+            int count = 0;
+            for (size_t j = 1; j < part.size(); j++) {
+                double dtoa = stream[part[j]].toa - stream[part[j-1]].toa;
+                for (auto pri : edw.pri) {
+                    auto diff = std::abs(dtoa - pri);
+                    if (diff < config.pri_toler) {
+                        count += 1;
+                        break;
                     }
                 }
-            );
-            futs.push_back(std::move(fut));
+            }
+            double perc = (double)count / (double)(part.size() - 1);
+            if (perc > config.threshold) {
+                list_set(labels, part, label_num);
+                used_edw[label_num] = &edw;
+                label_num += 1;
+                PRESELECT_PRINT(part.size());
+            }
         }
-        for (auto& fut : futs) {
-            fut.get();
-        }
-#endif
+
         used_edw.resize(label_num);
         return used_edw;
     }

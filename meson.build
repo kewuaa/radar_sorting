@@ -29,7 +29,6 @@ clustering = cmake.subproject('clustering', options: clustering_opts)
 
 clustering_dep = clustering.dependency('clustering_header_lib')
 tomlplusplus_dep = dependency('tomlplusplus')
-tiny_thread_pool_dep = dependency('tiny_thread_pool')
 fftw_dep = dependency('fftw3', required: false)
 
 fftw_dir = get_option('fftw_dir')
@@ -87,7 +86,7 @@ preselect_lib = library(
   'preselect',
   sources: ['src/preselect.cpp',],
   include_directories: include_dirs,
-  dependencies: [tomlplusplus_dep, tiny_thread_pool_dep],
+  dependencies: [tomlplusplus_dep],
   gnu_symbol_visibility: 'hidden'
 )
 
