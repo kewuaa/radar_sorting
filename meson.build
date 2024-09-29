@@ -143,6 +143,12 @@ radar_sorting_lib = library(
 # below are tests
 ################################
 
+test_kde = executable(
+  'test_kde',
+  sources: ['tests/test_kdepp.cpp'],
+  include_directories: include_dirs,
+)
+
 test_data_loader = executable(
   'test_data_loader',
   sources: ['tests/test_data_loader.cpp'],
@@ -196,6 +202,12 @@ test_radar_sorting = executable(
 ##############################
 # start tests
 ##############################
+
+test(
+  'test_kde',
+  test_kde
+)
+
 test(
   'test_data_loader',
   test_data_loader,
