@@ -29,6 +29,9 @@ namespace radar_sorting::pulse_correlation {
             }
         }
         fftw_free(out);
+        if (max_i == 1) {
+            return 0.;
+        }
         auto t = (double)pri.size() / max_i;
         auto t_num = (double)pri.size() / t;
         return std::accumulate(pri.begin(), pri.begin() + int(t_num * t), 0.) / t_num;
