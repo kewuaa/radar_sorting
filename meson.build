@@ -11,6 +11,10 @@ project(
 source_root = meson.global_source_root()
 system = host_machine.system()
 
+if 'debug' in get_option('buildtype')
+  add_project_arguments('-DDEBUG', language: 'cpp')
+endif
+
 include_dirs = [
   include_directories('include')
 ]
