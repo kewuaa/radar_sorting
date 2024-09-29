@@ -96,7 +96,6 @@ namespace radar_sorting::param_extract {
                 std::move(dtoa),
             };
         }
-        dtoa_ = rmoutliers(dtoa_);
         auto min_max = std::minmax_element(dtoa_.begin(), dtoa_.end());
         auto ptp = *min_max.second - *min_max.first;
         if (ptp < config.ptp_threshold) {
@@ -104,8 +103,9 @@ namespace radar_sorting::param_extract {
             auto mean = center(dtoa_);
             return {mean, mean, mean, {mean}};
         }
-        ptp = (double)hist_ptp(dtoa_);
-        if (ptp / dtoa_.size() < config.hist_ptp_threshold) {
+        auto dtoa_without_outliers = rmoutliers(dtoa_);
+        ptp = (double)hist_ptp(dtoa_without_outliers);
+        if (ptp / dtoa_without_outliers.size() < config.hist_ptp_threshold) {
             auto mean = (*min_max.first + *min_max.second) / 2.;
             return {
                 *min_max.first,
