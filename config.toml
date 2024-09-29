@@ -14,7 +14,6 @@ min_jitter_num = 25     # 主分选过程中，剩余脉冲数量大于该值时
 [main_select.dbscan]
 eps = 0.15
 min_samples = 4
-dist_fn = "L2"
 
 # 主分选中的脉冲关联算法的相关配置
 [main_select.pulse_correlation]
@@ -38,7 +37,7 @@ hist_ptp_threshold = 0.1    # 进行直方图统计时，计算直方图最大�
 
 # 参数提取中 PRI 的中心提取步骤的相关配置
 [param_extract.pri.extract_centers]
-dbscan = { eps = 1, min_samples = 3, dist_fn = "L1" }       # DBSCAN 相关参数
+dbscan = { eps = 1, min_samples = 3 }       # DBSCAN 相关参数
 max_cluster_num = 32                        # 最大容许聚类数，超出则判定为抖动
 
 # 参数提取中 RF 的相关配置
@@ -50,7 +49,7 @@ max_pdf = 1.0
 
 # 参数提取中 RF 的中心提取步骤的相关配置
 [param_extract.rf.extract_centers]
-dbscan = { eps = 8, min_samples = 5, dist_fn = "L1" }       # DBSCAN 相关参数
+dbscan = { eps = 8, min_samples = 5 }       # DBSCAN 相关参数
 max_cluster_num = 32                        # 最大容许聚类数，超出则判定为抖动
 
 # 参数提取中 PW 的相关配置
@@ -60,7 +59,7 @@ ptp_threshold = 1       # 计算最大最小值差值时设定的阈值
 
 # 参数提取中 PW 的中心提取步骤的相关配置
 [param_extract.pw.extract_centers]
-dbscan = { eps = 0.2, min_samples = 5, dist_fn = "L1" }     # DBSCAN 相关参数
+dbscan = { eps = 0.2, min_samples = 5 }     # DBSCAN 相关参数
 max_cluster_num = 32                        # 最大容许聚类数，超出则判定为抖动
 
 [edw_update]
