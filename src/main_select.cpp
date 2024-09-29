@@ -142,7 +142,7 @@ namespace radar_sorting::main_select {
         std::vector<std::vector<int>> clusters;
         {
             // run dbscan clustering
-            DBSCAN<double> dbscan(data, config.dbscan.eps, config.dbscan.min_samples);
+            DBSCAN<double> dbscan{data, config.dbscan.eps, (size_t)config.dbscan.min_samples};
             dbscan.run();
             merge_clusters(stream, dbscan, clusters);
         }
