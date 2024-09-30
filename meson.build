@@ -250,7 +250,7 @@ test(
 )
 
 compiler = meson.get_compiler('c')
-profiler_dep = compiler.find_library('profiler')
+profiler_dep = compiler.find_library('profiler', required: false)
 if profiler_dep.found()
   test(
     'profile',
