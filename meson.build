@@ -248,3 +248,23 @@ test(
   suite: 'need_args',
   timeout: 1000
 )
+
+compiler = meson.get_compiler('c')
+profiler_dep = compiler.find_library('profiler')
+if profiler_dep.found()
+  test(
+    'profile',
+    test_radar_sorting,
+    args: [
+      source_root / 'config.toml',
+      source_root / 'data/PC_Competition_Data_1.txt'
+    ],
+    env: {
+      'LD_PRELOAD': 'libprofiler.so',
+      'CPUPROFILE': meson.project_build_root() / 'radar_sorting.prof'
+    },
+    timeout: 1000
+  )
+else
+  message('profiler library not found, disable profiler')
+endif
