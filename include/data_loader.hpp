@@ -8,7 +8,7 @@
 #include "types.hpp"
 
 namespace radar_sorting::data {
-    using ParseLineF = PDW (*)(std::string);
+    using ParseLineF = PDW (*)(std::string_view);
     class DLL_EXPORT Loader {
         private:
             std::optional<PDW> cache;
