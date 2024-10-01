@@ -45,13 +45,6 @@ endif
 
 if system == 'windows'
   add_project_arguments('-D_USE_MATH_DEFINES', language: 'cpp')
-  python = import('python').find_installation()
-  run_command(
-    python,
-    source_root / 'scripts/preprocess.py',
-    source_root / 'subprojects/clustering/include/clustering/ndarray.h',
-    check: true
-  )
 endif
 
 #############################

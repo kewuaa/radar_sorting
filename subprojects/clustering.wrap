@@ -1,0 +1,7 @@
+[wrap-file]
+directory = clustering-0.0.1
+source_filename = clustering-0.0.1.tar.gz
+source_url = https://github.com/Lallapallooza/clustering/archive/refs/tags/0.0.1.tar.gz
+source_hash = e94093d9a5c25311fcbe4fefb4efe5d990f1bd3906a3ea8659afbf029da8fa89
+diff_files = clustering/aligned_alloc.patch
+method = cmake
