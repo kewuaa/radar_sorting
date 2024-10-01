@@ -29,18 +29,14 @@ clustering = cmake.subproject('clustering', options: clustering_opts)
 
 clustering_dep = clustering.dependency('clustering_header_lib')
 tomlplusplus_dep = dependency('tomlplusplus')
-fftw_dep = dependency('fftw3', required: false)
-
-fftw_dir = get_option('fftw_dir')
-if not fftw_dep.found() and system == 'windows'
-  compiler = meson.get_compiler('cpp')
-  fftw_dep = compiler.find_library(
-    'fftw3-3',
-    dirs: [fftw_dir],
-    has_headers: ['fftw3.h'],
-    header_args: ['-I'+fftw_dir],
-    required: true
-  )
+fftw3_dep = dependency('fftw3', required: false)
+if not fftw3_dep.found()
+  fftw3_opts = cmake.subproject_options()
+  fftw3_opts.add_cmake_defines({
+    'BUILD_TESTS': false
+  })
+  fftw3 = cmake.subproject('fftw3', options: fftw3_opts)
+  fftw3_dep = fftw3.dependency('fftw3')
 endif
 
 if system == 'windows'
@@ -70,8 +66,7 @@ pulse_correlation_lib = library(
   'pulse_correlation',
   sources: ['src/pulse_correlation.cpp'],
   include_directories: include_dirs,
-  dependencies: [tomlplusplus_dep, fftw_dep],
-  cpp_args: fftw_dir == '' ? [] : ['-I' + get_option('fftw_dir')],
+  dependencies: [tomlplusplus_dep, fftw3_dep],
   gnu_symbol_visibility: 'hidden'
 )
 
