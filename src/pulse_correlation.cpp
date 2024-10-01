@@ -3,7 +3,11 @@
 #include <stdexcept>
 #include <cmath>
 
+#ifdef INCLUDE_FFTW3_API_DIRECTORY
+#include "api/fftw3.h"
+#else
 #include "fftw3.h"
+#endif
 
 #include "utils.hpp"
 #include "pulse_correlation.hpp"
