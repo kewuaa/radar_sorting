@@ -19,29 +19,88 @@ class Reader:
         self._cache_pdw: list | None = None
     #enddef
 
-    def skip(self, *, duration: float | None = None) -> None:
-        duration = duration or self._duration
-        self._start_toa += duration
-        end = self._start_toa
+    def skip(
+        self, *,
+        duration: float | None = None,
+        n: int | None = None
+    ) -> None:
+        if duration is not None:
+            self._start_toa += duration
+            end = self._start_toa
+            def work() -> None:
+                line = next(self._iter)
+                toa, id, doa, rf, pw, pa, *_ = [float(v) for v in line.decode().split()]
+                if toa > end:
+                    self._cache_pdw = [int(id), toa, doa, rf, pw, pa]
+                    raise StopIteration
+                #endif
+            #enddef
+        elif n is not None:
+            count = 0
+            def work() -> None:
+                nonlocal count
+                next(self._iter)
+                count += 1
+                if count >= n:
+                    raise StopIteration
+                #endif
+            #enddef
+        else:
+            raise RuntimeError("at least one of duration and n should be passed")
+        #endif
+
         while True:
             try:
-                line = next(self._iter)
+                work()
             except StopIteration:
                 break
             #endtry
-            toa, id, doa, rf, pw, pa, *_ = [float(v) for v in line.decode().split()]
-            if toa > end:
-                self._cache_pdw = [int(id), toa, doa, rf, pw, pa]
-                break
-            #endif
         #endwhile
     #enddef
 
-    def read(self, *, duration: float | None = None) -> pd.DataFrame:
-        duration = duration or self._duration
-        self._start_toa += duration
-        end = self._start_toa
+    def read(
+        self, *,
+        duration: float | None = None,
+        n: int | None = None
+    ) -> pd.DataFrame:
         data = {"ID": [], "TOA": [], "DOA": [], "RF": [], "PW": [], "PA": []}
+        if n is not None:
+            count = 0
+            def work() -> None:
+                nonlocal count
+                line = next(self._iter)
+                toa, id, doa, rf, pw, pa, *_ = [float(v) for v in line.decode().split()]
+                for name, value in zip(
+                    ["ID", "TOA", "DOA", "RF", "PW", "PA"],
+                    [int(id), toa, doa, rf, pw, pa]
+                ):
+                    data[name].append(value)
+                #endfor
+                count += 1
+                if count >= n:
+                    raise StopIteration
+                #endif
+            #enddef
+        else:
+            duration = duration or self._duration
+            self._start_toa += duration
+            end = self._start_toa
+            def work() -> None:
+                line = next(self._iter)
+                toa, id, doa, rf, pw, pa, *_ = [float(v) for v in line.decode().split()]
+                if toa > end:
+                    self._cache_pdw = [int(id), toa, doa, rf, pw, pa]
+                    raise StopIteration
+                #endif
+                for name, value in zip(
+                    ["ID", "TOA", "DOA", "RF", "PW", "PA"],
+                    [int(id), toa, doa, rf, pw, pa]
+                ):
+                    data[name].append(value)
+                #endfor
+            #enddef
+        #endif
+
         if self._cache_pdw is not None:
             for name, value in zip(["ID", "TOA", "DOA", "RF", "PW", "PA"], self._cache_pdw):
                 data[name].append(value)
@@ -49,42 +108,10 @@ class Reader:
         #endif
         while True:
             try:
-                line = next(self._iter)
+                work()
             except StopIteration:
                 break
             #endtry
-            toa, id, doa, rf, pw, pa, *_ = [float(v) for v in line.decode().split()]
-            if toa > end:
-                self._cache_pdw = [int(id), toa, doa, rf, pw, pa]
-                break
-            #endif
-            for name, value in zip(
-                ["ID", "TOA", "DOA", "RF", "PW", "PA"],
-                [int(id), toa, doa, rf, pw, pa]
-            ):
-                data[name].append(value)
-            #endfor
-        #endwhile
-        return pd.DataFrame(data)
-    #enddef
-
-    def read_n(self, n: int) -> pd.DataFrame:
-        count = 0
-        data = {"ID": [], "TOA": [], "DOA": [], "RF": [], "PW": [], "PA": []}
-        while count < n:
-            try:
-                line = next(self._iter)
-            except StopIteration:
-                break
-            #endtry
-            toa, id, doa, rf, pw, pa, *_ = [float(v) for v in line.decode().split()]
-            for name, value in zip(
-                ["ID", "TOA", "DOA", "RF", "PW", "PA"],
-                [int(id), toa, doa, rf, pw, pa]
-            ):
-                data[name].append(value)
-            #endfor
-            count += 1
         #endwhile
         return pd.DataFrame(data)
     #enddef
@@ -100,7 +127,7 @@ class Reader:
     #enddef
 
     def __del__(self) -> None:
-        if hasattr(self, "_file"):
+        if hasattr(self, "_file") and not self._file.closed:
             self._file.close()
         #endif
     #enddef

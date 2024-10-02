@@ -1,4 +1,5 @@
 import asyncio
+from functools import partial
 from pathlib import Path
 
 import pandas as pd
@@ -53,13 +54,10 @@ async def split_data(
         if answer is None:
             break
         #endif
-        count = 0
-        for edw in answer:
-            count += edw.used_pdw_count
-        #endfor
-        print("reading data")
-        # data = data_reader.read_n(count)
-        data = await loop.run_in_executor(None, data_reader.read_n, count)
+        count = sum(edw.used_pdw_count for edw in answer)
+        print(f"reading {count} data")
+        # data = data_reader.read(n=count)
+        data = await loop.run_in_executor(None, partial(data_reader.read, n=count))
         data.set_index("ID", drop=False, inplace=True)
         for edw in answer:
             part: pd.DataFrame = data.loc[edw.used_pdw_id]
