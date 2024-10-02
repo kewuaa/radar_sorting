@@ -1,4 +1,5 @@
 import asyncio
+import argparse
 from functools import partial
 from pathlib import Path
 
@@ -85,10 +86,10 @@ async def split_data(
 #enddef
 
 
-async def main() -> None:
-    data_path = Path("data/PC_Competition_Data_1.txt")
-    answer_reader = reader.answer.Reader("data/ANSWER/PC_Competition_Data_1.RadarAnswer")
-    data_reader = reader.data.Reader(str(data_path), duration_once=1e8, skip_first_line=True)
+async def main(data_path: str | Path, answer_path: str | Path) -> None:
+    data_path = Path(data_path)
+    answer_reader = reader.answer.Reader(answer_path)
+    data_reader = reader.data.Reader(data_path, duration_once=1e8, skip_first_line=True)
     out_dir = data_path.parent / data_path.stem
     current_task = asyncio.current_task()
     assert current_task is not None
@@ -113,7 +114,21 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--data-path",
+        type=str,
+        help="data path",
+        required=True
+    )
+    parser.add_argument(
+        "--answer-path",
+        type=str,
+        help="answer path",
+        required=True
+    )
+    args = parser.parse_args()
     loop = asyncio.new_event_loop()
     asyncio.set_event_loop(loop)
-    loop.run_until_complete(main())
+    loop.run_until_complete(main(args.data_path, args.answer_path))
 #endif

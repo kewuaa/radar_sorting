@@ -1,3 +1,5 @@
+import argparse
+
 import pandas as pd
 from matplotlib import pyplot as plt
 
@@ -81,12 +83,26 @@ def show(data: pd.DataFrame, edws: dict[int, list[int]]) -> None:
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--data-path",
+        type=str,
+        help="data path",
+        required=True
+    )
+    parser.add_argument(
+        "--answer-path",
+        type=str,
+        help="answer path",
+        required=True
+    )
+    args = parser.parse_args()
     data_reader = reader.data.Reader(
-        "data/PC_Competition_Data_1.txt",
+        args.data_path,
         duration_once=1e8,
         skip_first_line=True
     )
-    answer_reader = reader.answer.Reader("data/ANSWER/PC_Competition_Data_1.RadarAnswer")
+    answer_reader = reader.answer.Reader(args.answer_path)
     data, edws = collect(data_reader, answer_reader, [1])
     # stat(data, edws)
     show(data, edws)

@@ -37,7 +37,7 @@ type Answers = list[AnswerPerBeat]
 class Reader:
     """ answer reader."""
 
-    def __init__(self, answer_path: str) -> None:
+    def __init__(self, answer_path: str | Path) -> None:
         if not Path(answer_path).exists():
             raise RuntimeError("invalid answer path")
         #endif

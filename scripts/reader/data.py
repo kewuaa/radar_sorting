@@ -5,7 +5,7 @@ from pathlib import Path
 class Reader:
     """ data reader."""
 
-    def __init__(self, data_path: str, *, duration_once: float, skip_first_line: bool) -> None:
+    def __init__(self, data_path: str | Path, *, duration_once: float, skip_first_line: bool) -> None:
         if not Path(data_path).exists():
             raise RuntimeError("invalid data path")
         #endif
