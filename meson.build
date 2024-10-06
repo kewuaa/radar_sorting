@@ -23,7 +23,8 @@ cmake = import('cmake')
 clustering_opts = cmake.subproject_options()
 clustering_opts.add_cmake_defines({
   'CLUSTERING_USE_AVX2': false,
-  'CLUSTERING_BUILD_BENCHMARK': false
+  'CLUSTERING_BUILD_BENCHMARK': false,
+  'CMAKE_BUILD_TYPE': 'release'
 })
 clustering = cmake.subproject('clustering', options: clustering_opts)
 
@@ -35,7 +36,8 @@ fftw3_dep = dependency('fftw3', required: false)
 if not fftw3_dep.found()
   fftw3_opts = cmake.subproject_options()
   fftw3_opts.add_cmake_defines({
-    'BUILD_TESTS': false
+    'BUILD_TESTS': false,
+    'CMAKE_BUILD_TYPE': 'release'
   })
   fftw3 = cmake.subproject('fftw3', options: fftw3_opts)
   fftw3_dep = fftw3.dependency('fftw3')
