@@ -32,7 +32,7 @@ clustering_dep = clustering.dependency('clustering_header_lib')
 tomlplusplus_dep = dependency('tomlplusplus')
 
 fftw3_use_subproject = false
-fftw3_dep = dependency('fftw3', required: false)
+fftw3_dep = dependency('fftw3', required: false, allow_fallback: false)
 if not fftw3_dep.found()
   fftw3_opts = cmake.subproject_options()
   fftw3_opts.add_cmake_defines({
