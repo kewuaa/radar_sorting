@@ -1,43 +1,11 @@
-import argparse
-
 import pandas as pd
 from matplotlib import pyplot as plt
 
-import reader.data
-import reader.answer
-
-
-def collect(
-    data_reader: reader.data.Reader,
-    answer_reader: reader.answer.Reader,
-    beats: list[int]
-) -> tuple[pd.DataFrame, dict[int, list[int]]]:
-    data: list[pd.DataFrame] = []
-    edws: dict[int, list[int]] = {}
-    max_beat_num = max(beats)
-    for beat in range(1, max_beat_num+1):
-        answer = answer_reader.read()
-        if answer is None:
-            break
-        #endif
-        pdw_count = sum(edw.used_pdw_count for edw in answer)
-        if beat in beats:
-            for edw in answer:
-                if edw.id in edws:
-                    edws[edw.id].extend(edw.used_pdw_id)
-                else:
-                    edws[edw.id] = edw.used_pdw_id
-                #endif
-            #endfor
-            data.append(data_reader.read(n=pdw_count))
-        else:
-            data_reader.skip(n=pdw_count)
-        #endif
-    #endfor
-    df = pd.concat(data)
-    df.set_index("ID", inplace=True)
-    return df, edws
-#enddef
+if __name__ == "__main__":
+    from reader import DataReader, AnswerReader, collect
+else:
+    from .reader import DataReader, AnswerReader, collect
+#endif
 
 
 def stat(
@@ -83,27 +51,13 @@ def show(data: pd.DataFrame, edws: dict[int, list[int]]) -> None:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument(
-        "--data-path",
-        type=str,
-        help="data path",
-        required=True
-    )
-    parser.add_argument(
-        "--answer-path",
-        type=str,
-        help="answer path",
-        required=True
-    )
-    args = parser.parse_args()
-    data_reader = reader.data.Reader(
-        args.data_path,
+    data_reader = DataReader(
+        "data/PC_Competition_Data_1.txt",
         duration_once=1e8,
         skip_first_line=True
     )
-    answer_reader = reader.answer.Reader(args.answer_path)
-    data, edws = collect(data_reader, answer_reader, [1])
+    answer_reader = AnswerReader("data/ANSWER/PC_Competition_Data_1.RadarAnswer")
+    data, edws = collect(data_reader, answer_reader, [9])
     # stat(data, edws)
     show(data, edws)
 #endif
