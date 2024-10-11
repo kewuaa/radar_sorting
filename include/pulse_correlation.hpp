@@ -25,7 +25,7 @@ namespace radar_sorting::pulse_correlation {
     std::vector<StatBin> cal_stat(
         const std::vector<double>& toa,
         const std::vector<int>* index,
-        std::array<double, 2> stat_range,
+        const std::array<double, 2>& stat_range,
         double bin_width,
         int combine_width
     );
