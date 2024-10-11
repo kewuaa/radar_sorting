@@ -34,6 +34,7 @@ namespace radar_sorting::pulse_correlation {
     DLL_EXPORT std::vector<PulseStream> run(
         const std::vector<double>& toa,
         const std::vector<int>* index,
+        std::vector<int>& remain_index,
         const PulseCorrelationConfig& config
     );
 

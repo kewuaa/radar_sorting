@@ -232,9 +232,11 @@ namespace radar_sorting::pulse_correlation {
         return std::nullopt;
     }
 
+    // NOTE: the remain_index is valid only when return list not empty
     std::vector<PulseStream> run(
         const std::vector<double>& toa,
         const std::vector<int>* index,
+        std::vector<int>& remain_index,
         const radar_sorting::config::PulseCorrelationConfig& config
     ) {
         std::unique_ptr<std::vector<int>> index_ptr;
@@ -265,6 +267,7 @@ namespace radar_sorting::pulse_correlation {
         mark.resize(toa.size(), false);
         std::vector<RawPulseStream> stream_list;
         size_t remain_size = index->size();
+        remain_index.clear();
         while (1) {
             auto raw_stream = model.fit(stat, mark);
             if (raw_stream) {
@@ -273,18 +276,29 @@ namespace radar_sorting::pulse_correlation {
                 for (auto& chain : stream_list.back()) {
                     size += chain.size();
                 }
+                // calculate remained index
                 remain_size -= size;
-                if ((int)remain_size > config.pulse_num_threshold) {
-                    std::vector<int> index_;
-                    index_.reserve(remain_size);
+                if (remain_index.empty()) {
+                    remain_index.reserve(remain_size);
                     for (auto i : *index) {
                         if (!mark[i]) {
-                            index_.push_back(i);
+                            remain_index.push_back(i);
                         }
                     }
+                } else {
+                    std::vector<int> tmp;
+                    tmp.reserve(remain_size);
+                    for (auto pulse : remain_index) {
+                        if (!mark[pulse]) {
+                            tmp.push_back(pulse);
+                        }
+                    }
+                    remain_index = std::move(tmp);
+                }
+                if ((int)remain_size > config.pulse_num_threshold) {
                     stat = cal_stat(
                         toa,
-                        &index_,
+                        &remain_index,
                         pri_range,
                         config.bin_width,
                         config.combine_width

@@ -167,35 +167,37 @@ namespace radar_sorting::main_select {
                 MAIN_SELECT_PRINT(clusters[i].size());
                 continue;
             }
-            int count = 0;
             // do pulse correlation
-            auto pulse_stream_list = pulse_correlation::run(toa, &clusters[i], config.pulse_correlation);
+            std::vector<int> remain_index;
+            auto pulse_stream_list = pulse_correlation::run(
+                toa,
+                &clusters[i],
+                remain_index,
+                config.pulse_correlation
+            );
+            // if pulse_stream_list is empty, all remained
+            if (pulse_stream_list.empty()) {
+                remain_index = std::move(clusters[i]);
+            }
             for (auto& pulse_stream : pulse_stream_list) {
-                count += pulse_stream.size();
                 for (auto pulse : pulse_stream) {
                     *labels[pulse] = label_num;
                 }
                 label_num += 1;
                 MAIN_SELECT_PRINT(pulse_stream.size());
             }
-            // process remain pulse
-            int remain_size = clusters[i].size() - count;
-            if (remain_size > config.min_jitter_num) {
-                std::vector<double> remain_part;
-                std::vector<int*> cor_label;
-                remain_part.reserve(remain_size);
-                cor_label.reserve(remain_size);
-                for (auto pulse : clusters[i]) {
-                    if (*labels[pulse] < 0) {
-                        remain_part.push_back(stream[pulse]->rf);
-                        cor_label.push_back(labels[pulse]);
-                    }
+            // process remained pulse
+            if ((int)remain_index.size() > config.min_jitter_num) {
+                std::vector<double> rf;
+                rf.reserve(remain_index.size());
+                for (auto pulse : remain_index) {
+                    rf.push_back(stream[pulse]->rf);
                 }
-                auto if_outlier = cal_outliers_params(remain_part);
+                auto if_outlier = cal_outliers_params(rf);
                 size_t num = 0;
-                for (size_t i = 0; i < remain_part.size(); i++) {
-                    if (!if_outlier(remain_part[i])) {
-                        *cor_label[i] = label_num;
+                for (size_t j = 0; j < remain_index.size(); j++) {
+                    if (!if_outlier(rf[j])) {
+                        *labels[remain_index[j]] = label_num;
                         num += 1;
                     }
                 }
