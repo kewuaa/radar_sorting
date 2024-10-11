@@ -48,13 +48,12 @@ namespace radar_sorting::pulse_correlation {
         double bin_width,
         int combine_width
     ) {
-        bool need_delete = false;
+        std::unique_ptr<std::vector<int>> index_ptr;
         if (index == nullptr) {
-            need_delete = true;
-            auto index_ = new std::vector<int>();
-            index_->resize(toa.size());
-            std::iota(index_->begin(), index_->end(), 0);
-            index = index_;
+            index_ptr = std::make_unique<std::vector<int>>();
+            index_ptr.get()->resize(toa.size());
+            std::iota(index_ptr.get()->begin(), index_ptr.get()->end(), 0);
+            index = index_ptr.get();
         }
         int bin_num = (stat_range[1] - stat_range[0]) / bin_width + 1;
         std::vector<StatBin> stat;
@@ -76,9 +75,6 @@ namespace radar_sorting::pulse_correlation {
                     );
                 }
             }
-        }
-        if (need_delete) {
-            delete index;
         }
         return stat;
     }
@@ -241,13 +237,12 @@ namespace radar_sorting::pulse_correlation {
         const std::vector<int>* index,
         const radar_sorting::config::PulseCorrelationConfig& config
     ) {
-        bool need_delete = false;
+        std::unique_ptr<std::vector<int>> index_ptr;
         if (index == nullptr) {
-            need_delete = true;
-            auto index_ = new std::vector<int>();
-            index_->resize(toa.size());
-            std::iota(index_->begin(), index_->end(), 0);
-            index = index_;
+            index_ptr = std::make_unique<std::vector<int>>();
+            index_ptr.get()->resize(toa.size());
+            std::iota(index_ptr.get()->begin(), index_ptr.get()->end(), 0);
+            index = index_ptr.get();
         }
         if ((int)index->size() < config.pulse_num_threshold) {
             return {};
@@ -300,9 +295,6 @@ namespace radar_sorting::pulse_correlation {
             } else {
                 break;
             }
-        }
-        if (need_delete) {
-            delete index;
         }
         if (stream_list.size() > 1) {
             combine(stream_list);
