@@ -141,6 +141,7 @@ namespace radar_sorting::config {
         (double, min_pri),
         (double, max_pri),
         (double, estimate_toler),
+        (int64_t, threshold),
         (double, bin_width),
         (int64_t, combine_width),
         (int64_t, min_chain_length),

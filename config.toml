@@ -25,6 +25,7 @@ edge_rf_toler = 2000
 min_pri = 0
 max_pri = 20000
 estimate_toler = 200    # 使用 FFT 估计的大周期时，需要以该大周期为中心设置一个 PRI 的搜索范围，estimate_toler 为其宽度
+threshold = 1000
 bin_width = 1               # 在 PRI 搜索范围中划分方格时，方格的宽度
 combine_width = 2
 min_chain_length = 4    # 最小的关联脉冲对数量

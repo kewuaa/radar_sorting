@@ -258,7 +258,8 @@ namespace radar_sorting::pulse_correlation {
         auto stat = cal_stat(
             toa,
             index,
-            pri_range,
+            (int)index->size() < config.threshold ?
+                std::array<double, 2>({config.min_pri, config.max_pri}) : pri_range,
             config.bin_width,
             config.combine_width
         );
@@ -299,7 +300,8 @@ namespace radar_sorting::pulse_correlation {
                     stat = cal_stat(
                         toa,
                         &remain_index,
-                        pri_range,
+                        (int)remain_size < config.threshold ?
+                            std::array<double, 2>({config.min_pri, config.max_pri}) : pri_range,
                         config.bin_width,
                         config.combine_width
                     );
