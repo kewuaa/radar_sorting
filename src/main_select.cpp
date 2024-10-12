@@ -93,15 +93,11 @@ namespace radar_sorting::main_select {
         }
     }
 
-    void run(
+    std::vector<std::vector<int>> search_clusters(
         const PDWStreamRef& stream,
-        std::vector<int*>& labels,
-        int& label_num,
-        const config::MainSelectConfig& config
+        const DBSCANConfig& dbscan_config,
+        const MergeClustersConfig& merge_clusters_config
     ) {
-        if (stream.empty()) {
-            throw std::runtime_error("empty pdw stream");
-        }
         auto min_max_of_rf = std::minmax_element(
             stream.begin(),
             stream.end(),
@@ -143,41 +139,57 @@ namespace radar_sorting::main_select {
         std::vector<std::vector<int>> clusters;
         {
             // run dbscan clustering
-            DBSCAN<double> dbscan{data, config.dbscan.eps, (size_t)config.dbscan.min_samples};
+            DBSCAN<double> dbscan{data, dbscan_config.eps, (size_t)dbscan_config.min_samples};
             dbscan.run();
-            merge_clusters(stream, dbscan, config.merge_clusters, clusters);
+            merge_clusters(stream, dbscan, merge_clusters_config, clusters);
         }
-        assert(!clusters.empty() && "splits should not be empty");
-        // get toa sequance from pdw stream
+        return clusters;
+    }
+
+    void run(
+        const PDWStreamRef& stream,
+        std::vector<int*>& labels,
+        int& label_num,
+        const config::MainSelectConfig& config
+    ) {
+        if (stream.empty()) {
+            throw std::runtime_error("empty pdw stream");
+        }
+        std::vector<std::vector<int>> clusters;
+        clusters = search_clusters(
+            stream,
+            config.dbscan,
+            config.merge_clusters
+        );
         std::vector<double> toa;
         toa.reserve(stream.size());
         for (auto& pdw : stream) {
             toa.push_back(pdw->toa);
         }
         // iterate each cluster
-        for (size_t i = 0; i < clusters.size(); i++) {
-            if (clusters[i].empty()) {
+        for (auto& cluster : clusters) {
+            if (cluster.empty()) {
                 continue;
             }
-            if ((int)clusters[i].size() <= config.min_jitter_num) {
-                for (auto pulse : clusters[i]) {
+            if ((int)cluster.size() <= config.min_jitter_num) {
+                for (auto pulse : cluster) {
                     *labels[pulse] = label_num;
                 }
                 label_num += 1;
-                MAIN_SELECT_PRINT(clusters[i].size());
+                MAIN_SELECT_PRINT(cluster.size());
                 continue;
             }
             // do pulse correlation
             std::vector<int> remain_index;
             auto pulse_stream_list = pulse_correlation::run(
                 toa,
-                &clusters[i],
+                &cluster,
                 remain_index,
                 config.pulse_correlation
             );
             // if pulse_stream_list is empty, all remained
             if (pulse_stream_list.empty()) {
-                remain_index = std::move(clusters[i]);
+                remain_index = std::move(cluster);
             }
             for (auto& pulse_stream : pulse_stream_list) {
                 for (auto pulse : pulse_stream) {
