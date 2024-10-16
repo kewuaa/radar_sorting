@@ -182,8 +182,7 @@ namespace radar_sorting::main_select {
             // do pulse correlation
             std::vector<int> remain_index;
             auto pulse_stream_list = pulse_correlation::run(
-                toa,
-                &cluster,
+                {toa, cluster},
                 remain_index,
                 config.pulse_correlation
             );

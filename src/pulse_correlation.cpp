@@ -14,8 +14,8 @@
 
 
 namespace radar_sorting::pulse_correlation {
-    double estimate_t(const std::vector<double>& toa, const std::vector<int>& index) {
-        auto pri = diff(toa, index);
+    double estimate_t(const TOAView& toa) {
+        auto pri = diff(toa.base(), toa.index());
         int out_len = pri.size() / 2 + 1;
         auto out = (fftw_complex*)fftw_malloc(pri.size() * sizeof(fftw_complex));
         auto plan = fftw_plan_dft_r2c_1d(pri.size(), pri.data(), out, FFTW_ESTIMATE);
@@ -42,25 +42,18 @@ namespace radar_sorting::pulse_correlation {
     }
 
     std::vector<StatBin> cal_stat(
-        const std::vector<double>& toa,
-        const std::vector<int>* index,
+        const TOAView& toa,
         const std::array<double, 2>& stat_range,
         double bin_width,
         int combine_width
     ) {
-        std::unique_ptr<std::vector<int>> index_ptr;
-        if (index == nullptr) {
-            index_ptr = std::make_unique<std::vector<int>>();
-            index_ptr.get()->resize(toa.size());
-            std::iota(index_ptr.get()->begin(), index_ptr.get()->end(), 0);
-            index = index_ptr.get();
-        }
         int bin_num = (stat_range[1] - stat_range[0]) / bin_width + 1;
         std::vector<StatBin> stat;
         stat.resize(bin_num);
-        for (auto head = index->rbegin() + 1; head != index->rend(); head++) {
-            for (auto tail = index->rbegin(); tail != head; tail++) {
-                auto diff = toa[*tail] - toa[*head];
+        const auto toa_size = toa.size();
+        for (int head = toa_size - 2; head >= 0; head--) {
+            for (int tail = toa_size - 1; tail > head; tail--) {
+                auto diff = toa[tail] - toa[head];
                 if (diff > stat_range[1]) {
                     continue;
                 } else if (diff < stat_range[0]) {
@@ -71,7 +64,7 @@ namespace radar_sorting::pulse_correlation {
                 for (int offset = 0; offset < max_offset; offset++) {
                     int i = index - offset;
                     stat[i].emplace_back(
-                        *head, *tail
+                        toa.index()[head], toa.index()[tail]
                     );
                 }
             }
@@ -234,40 +227,31 @@ namespace radar_sorting::pulse_correlation {
 
     // NOTE: the remain_index is valid only when return list not empty
     std::vector<PulseStream> run(
-        const std::vector<double>& toa,
-        const std::vector<int>* index,
+        const TOAView& toa,
         std::vector<int>& remain_index,
         const radar_sorting::config::PulseCorrelationConfig& config
     ) {
-        std::unique_ptr<std::vector<int>> index_ptr;
-        if (index == nullptr) {
-            index_ptr = std::make_unique<std::vector<int>>();
-            index_ptr.get()->resize(toa.size());
-            std::iota(index_ptr.get()->begin(), index_ptr.get()->end(), 0);
-            index = index_ptr.get();
-        }
-        if ((int)index->size() < config.pulse_num_threshold) {
+        if ((int)toa.size() < config.pulse_num_threshold) {
             return {};
         }
         std::array<double, 2> pri_range = {config.min_pri, config.max_pri};
-        auto T = estimate_t(toa, *index);
+        auto T = estimate_t(toa);
         if (T < pri_range[1]) {
             pri_range[0] = std::max(0., T-config.estimate_toler);
             pri_range[1] = std::min(pri_range[1], T+config.estimate_toler);
         }
         auto stat = cal_stat(
             toa,
-            index,
-            (int)index->size() < config.threshold ?
+            (int)toa.size() < config.threshold ?
                 std::array<double, 2>({config.min_pri, config.max_pri}) : pri_range,
             config.bin_width,
             config.combine_width
         );
         Model model(config.min_chain_length, config.pulse_num_threshold);
         std::vector<bool> mark;
-        mark.resize(toa.size(), false);
+        mark.resize(toa.base().size(), false);
         std::vector<RawPulseStream> stream_list;
-        size_t remain_size = index->size();
+        size_t remain_size = toa.size();
         remain_index.clear();
         while (1) {
             auto raw_stream = model.fit(stat, mark);
@@ -281,7 +265,7 @@ namespace radar_sorting::pulse_correlation {
                 remain_size -= size;
                 if (remain_index.empty()) {
                     remain_index.reserve(remain_size);
-                    for (auto i : *index) {
+                    for (auto i : toa.index()) {
                         if (!mark[i]) {
                             remain_index.push_back(i);
                         }
@@ -298,8 +282,7 @@ namespace radar_sorting::pulse_correlation {
                 }
                 if ((int)remain_size > config.pulse_num_threshold) {
                     stat = cal_stat(
-                        toa,
-                        &remain_index,
+                        {toa.base(), remain_index},
                         (int)remain_size < config.threshold ?
                             std::array<double, 2>({config.min_pri, config.max_pri}) : pri_range,
                         config.bin_width,

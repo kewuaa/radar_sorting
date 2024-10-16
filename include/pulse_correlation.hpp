@@ -6,6 +6,7 @@
 #include <optional>
 
 #include "visibility_define.hpp"
+#include "data_view.hpp"
 #include "config.hpp"
 
 
@@ -20,11 +21,11 @@ namespace radar_sorting::pulse_correlation {
     using Chain = std::vector<int>;
     using RawPulseStream = std::vector<Chain>;
     using PulseStream = std::vector<int>;
+    using TOAView = DataView<double>;
 
     // calculate stat of toa
     std::vector<StatBin> cal_stat(
-        const std::vector<double>& toa,
-        const std::vector<int>* index,
+        const TOAView& toa,
         const std::array<double, 2>& stat_range,
         double bin_width,
         int combine_width
@@ -32,8 +33,7 @@ namespace radar_sorting::pulse_correlation {
     void combine(std::vector<RawPulseStream>& stream_list);
     PulseStream flatten(RawPulseStream& raw_stream);
     DLL_EXPORT std::vector<PulseStream> run(
-        const std::vector<double>& toa,
-        const std::vector<int>* index,
+        const TOAView& toa,
         std::vector<int>& remain_index,
         const PulseCorrelationConfig& config
     );
