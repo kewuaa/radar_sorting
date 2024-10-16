@@ -5,10 +5,10 @@
 #include <numeric>
 
 
-template<typename T, typename IndexT = int>
+template<typename DataT, typename IndexT = int>
 class DataView {
     public:
-        using BaseType = std::vector<T>;
+        using BaseType = std::vector<DataT>;
     private:
         std::vector<IndexT> __index;
     protected:
@@ -16,7 +16,7 @@ class DataView {
         const std::vector<IndexT>& _index;
     public:
         DataView() = delete;
-        DataView& operator=(const DataView<T, IndexT>& view) = delete;
+        DataView& operator=(const DataView<DataT, IndexT>& view) = delete;
 
         DataView(const BaseType& base):
             __index{},
@@ -43,7 +43,7 @@ class DataView {
             //
         }
 
-        DataView(DataView<T, IndexT>&& view):
+        DataView(DataView<DataT, IndexT>&& view):
             __index{std::move(view.__index)},
             _base{view._base},
             _index{view._index}
@@ -51,11 +51,11 @@ class DataView {
             //
         }
 
-        [[nodiscard]] const T& operator[](IndexT i) const noexcept {
+        [[nodiscard]] const DataT& operator[](IndexT i) const noexcept {
             return _base[_index[i]];
         }
 
-        [[nodiscard]] DataView<T, IndexT> operator[](const std::vector<IndexT>& index) const noexcept {
+        [[nodiscard]] DataView<DataT, IndexT> operator[](const std::vector<IndexT>& index) const noexcept {
             std::vector<IndexT> new_index;
             new_index.reserve(index.size());
             for (auto i : index) {
