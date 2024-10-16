@@ -33,13 +33,15 @@ int main(int argc, char** argv) {
     for (const auto& entry : std::filesystem::directory_iterator(argv[1])) {
         if (entry.is_regular_file()) {
             auto toa = read_toa(entry.path().string());
+            std::vector<int> remain_index;
             auto radars = pulse_correlation::run(
                 toa,
-                nullptr,
+                remain_index,
                 {
                     .min_pri = 0.,
                     .max_pri = 20000.,
                     .estimate_toler = 200.,
+                    .threshold = 1000,
                     .bin_width = 1.,
                     .combine_width = 2,
                     .min_chain_length = 4,
