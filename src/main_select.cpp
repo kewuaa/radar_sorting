@@ -15,7 +15,7 @@
 
 namespace radar_sorting::main_select {
     void merge_clusters(
-        const PDWStreamRef& stream,
+        const PDWStreamView& stream,
         const DBSCAN<double>& dbscan,
         const MergeClustersConfig& config,
         std::vector<std::vector<int>>& out
@@ -39,8 +39,8 @@ namespace radar_sorting::main_select {
         for (size_t i = 0; i < labels.size(); i++) {
             auto label = labels[i];
             count[label] += 1;
-            rf[label] += stream[i]->rf;
-            doa[label] += stream[i]->doa;
+            rf[label] += stream[i].rf;
+            doa[label] += stream[i].doa;
             out[label].push_back(i);
         }
         bool changed = false;
@@ -94,46 +94,47 @@ namespace radar_sorting::main_select {
     }
 
     std::vector<std::vector<int>> search_clusters(
-        const PDWStreamRef& stream,
+        const PDWStreamView& stream,
         const DBSCANConfig& dbscan_config,
         const MergeClustersConfig& merge_clusters_config
     ) {
+        const auto& base_stream = stream.base();
         auto min_max_of_rf = std::minmax_element(
-            stream.begin(),
-            stream.end(),
-            [](const PDW* a, const PDW* b) {
-                return a->rf < b->rf;
+            base_stream.begin(),
+            base_stream.end(),
+            [](const PDW& a, const PDW& b) {
+                return a.rf < b.rf;
             }
         );
-        auto rf_min = (*min_max_of_rf.first)->rf;
-        auto rf_max = (*min_max_of_rf.second)->rf;
+        auto rf_min = (*min_max_of_rf.first).rf;
+        auto rf_max = (*min_max_of_rf.second).rf;
         auto rf_ptp = rf_max - rf_min;
         auto min_max_of_pa = std::minmax_element(
-            stream.begin(),
-            stream.end(),
-            [](const PDW* a, const PDW* b) {
-                return a->pa < b->pa;
+            base_stream.begin(),
+            base_stream.end(),
+            [](const PDW& a, const PDW& b) {
+                return a.pa < b.pa;
             }
         );
-        auto pa_min = (*min_max_of_pa.first)->pa;
-        auto pa_max = (*min_max_of_pa.second)->pa;
+        auto pa_min = (*min_max_of_pa.first).pa;
+        auto pa_max = (*min_max_of_pa.second).pa;
         auto pa_ptp = pa_max - pa_min;
         auto min_max_of_doa = std::minmax_element(
-            stream.begin(),
-            stream.end(),
-            [](const PDW* a, const PDW* b) {
-                return a->doa < b->doa;
+            base_stream.begin(),
+            base_stream.end(),
+            [](const PDW& a, const PDW& b) {
+                return a.doa < b.doa;
             }
         );
-        auto doa_min = (*min_max_of_doa.first)->doa;
-        auto doa_max = (*min_max_of_doa.second)->doa;
+        auto doa_min = (*min_max_of_doa.first).doa;
+        auto doa_max = (*min_max_of_doa.second).doa;
         auto doa_ptp = doa_max - doa_min;
         // create data for dbscan
         NDArray<double, 2> data({stream.size(), 3});
         for (size_t row = 0; row < stream.size(); row++) {
-            data[row][0] = (stream[row]->rf - rf_min) / rf_ptp;
-            data[row][1] = (stream[row]->pa - pa_min) / pa_ptp;
-            data[row][2] = (stream[row]->doa - doa_min) / doa_ptp;
+            data[row][0] = (stream[row].rf - rf_min) / rf_ptp;
+            data[row][1] = (stream[row].pa - pa_min) / pa_ptp;
+            data[row][2] = (stream[row].doa - doa_min) / doa_ptp;
         }
         // split index by cluster labels
         std::vector<std::vector<int>> clusters;
@@ -147,8 +148,8 @@ namespace radar_sorting::main_select {
     }
 
     void run(
-        const PDWStreamRef& stream,
-        std::vector<int*>& labels,
+        const PDWStreamView& stream,
+        std::vector<int>& labels,
         int& label_num,
         const config::MainSelectConfig& config
     ) {
@@ -163,8 +164,8 @@ namespace radar_sorting::main_select {
         );
         std::vector<double> toa;
         toa.reserve(stream.size());
-        for (auto& pdw : stream) {
-            toa.push_back(pdw->toa);
+        for (size_t i = 0; i < stream.size(); i++) {
+            toa.push_back(stream[i].toa);
         }
         // iterate each cluster
         for (auto& cluster : clusters) {
@@ -173,7 +174,7 @@ namespace radar_sorting::main_select {
             }
             if ((int)cluster.size() <= config.min_jitter_num) {
                 for (auto pulse : cluster) {
-                    *labels[pulse] = label_num;
+                    labels[stream.index()[pulse]] = label_num;
                 }
                 label_num += 1;
                 MAIN_SELECT_PRINT(cluster.size());
@@ -192,7 +193,7 @@ namespace radar_sorting::main_select {
             }
             for (auto& pulse_stream : pulse_stream_list) {
                 for (auto pulse : pulse_stream) {
-                    *labels[pulse] = label_num;
+                    labels[stream.index()[pulse]] = label_num;
                 }
                 label_num += 1;
                 MAIN_SELECT_PRINT(pulse_stream.size());
@@ -202,13 +203,13 @@ namespace radar_sorting::main_select {
                 std::vector<double> rf;
                 rf.reserve(remain_index.size());
                 for (auto pulse : remain_index) {
-                    rf.push_back(stream[pulse]->rf);
+                    rf.push_back(stream[pulse].rf);
                 }
                 auto if_outlier = cal_outliers_params(rf);
                 size_t num = 0;
                 for (size_t j = 0; j < remain_index.size(); j++) {
                     if (!if_outlier(rf[j])) {
-                        *labels[remain_index[j]] = label_num;
+                        labels[stream.index()[remain_index[j]]] = label_num;
                         num += 1;
                     }
                 }

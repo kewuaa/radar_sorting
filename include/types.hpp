@@ -4,6 +4,8 @@
 #include <vector>
 #include <cstdint>
 
+#include "data_view.hpp"
+
 
 namespace radar_sorting {
     struct PDW {
@@ -15,8 +17,8 @@ namespace radar_sorting {
         uint64_t id;
     };
 
-    using PDWStream = std::vector<PDW>;
-    using PDWStreamRef = std::vector<const PDW*>;
+    using PDWStreamView = DataView<PDW>;
+    using PDWStream = PDWStreamView::BaseType;
 
     struct EDW {
         struct Detail {

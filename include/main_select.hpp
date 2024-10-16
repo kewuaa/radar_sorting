@@ -10,8 +10,8 @@ namespace radar_sorting::main_select {
     using namespace radar_sorting::config;
 
     DLL_EXPORT void run(
-        const PDWStreamRef& stream,
-        std::vector<int*>& labels,
+        const PDWStreamView& stream,
+        std::vector<int>& labels,
         int& label_num,
         const MainSelectConfig& config
     );

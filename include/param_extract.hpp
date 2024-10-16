@@ -9,7 +9,7 @@ namespace radar_sorting::param_extract {
     using namespace radar_sorting::config;
 
     DLL_EXPORT EDW run(
-        const PDWStreamRef& stream,
+        const PDWStreamView& stream,
         const ParamExtractConfig& config,
         const EDWLibItem* used_edw
     );

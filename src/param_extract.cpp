@@ -224,7 +224,7 @@ namespace radar_sorting::param_extract {
         return extract_centers(pw_, config.extract_centers);
     }
 
-    EDW run(const PDWStreamRef& stream, const ParamExtractConfig& config, const EDWLibItem* used_edw) {
+    EDW run(const PDWStreamView& stream, const ParamExtractConfig& config, const EDWLibItem* used_edw) {
         if (stream.empty()) {
             throw std::runtime_error("empty PDW stream");
         }
@@ -235,8 +235,8 @@ namespace radar_sorting::param_extract {
         } else {
             std::vector<double> toa;
             toa.reserve(stream.size());
-            for (auto pdw : stream) {
-                toa.push_back(pdw->toa);
+            for (size_t i = 0; i < stream.size(); i++) {
+                toa.push_back(stream[i].toa);
             }
             pri_detail = extract_pri(toa, config.pri);
         }
@@ -247,8 +247,8 @@ namespace radar_sorting::param_extract {
         } else {
             std::vector<double> rf;
             rf.reserve(stream.size());
-            for (auto pdw : stream) {
-                rf.push_back(pdw->rf);
+            for (size_t i = 0; i < stream.size(); i++) {
+                rf.push_back(stream[i].rf);
             }
             rf_detail = extract_rf(rf, config.rf);
         }
@@ -259,8 +259,8 @@ namespace radar_sorting::param_extract {
         } else {
             std::vector<double> pw;
             pw.reserve(stream.size());
-            for (auto pdw : stream) {
-                pw.push_back(pdw->pw);
+            for (size_t i = 0; i < stream.size(); i++) {
+                pw.push_back(stream[i].pw);
             }
             pw_detail = extract_pw(pw, config.pw);
         }
@@ -269,13 +269,14 @@ namespace radar_sorting::param_extract {
         doa.reserve(stream.size());
         id_list.reserve(stream.size());
         double pa_sum = 0.;
-        double base_doa = stream[0]->doa;
+        double base_doa = stream[0].doa;
         double doa_offset = 0.;
-        for (auto pdw : stream) {
-            doa.push_back(pdw->doa);
-            id_list.push_back(pdw->id);
-            pa_sum += pdw->pa;
-            auto offset = pdw->doa - base_doa;
+        for (size_t i = 0; i < stream.size(); i++) {
+            const auto& pdw = stream[i];
+            doa.push_back(pdw.doa);
+            id_list.push_back(pdw.id);
+            pa_sum += pdw.pa;
+            auto offset = pdw.doa - base_doa;
             if (offset > 180.) {
                 offset -= 360.;
             } else if (offset < -180.) {
