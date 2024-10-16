@@ -52,8 +52,8 @@ std::function<double(T)> gaussian_kde(const std::vector<T>& array) {
 }
 
 
-template<typename T>
-void list_set(std::vector<T>& array, const std::vector<int>& index, T v) {
+template<typename T, typename IndexT>
+void list_set(std::vector<T>& array, const std::vector<IndexT>& index, T v) {
     for (auto i : index) {
         array[i] = v;
     }
@@ -74,8 +74,8 @@ std::vector<T> diff(const std::vector<T>& array) {
 }
 
 
-template<typename T>
-std::vector<T> diff(const std::vector<T>& array, const std::vector<int>& index) {
+template<typename T, typename IndexT = int>
+std::vector<T> diff(const std::vector<T>& array, const std::vector<IndexT>& index) {
     if (index.empty()) {
         throw std::runtime_error("index could not be empty");
     }
