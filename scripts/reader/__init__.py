@@ -1,6 +1,6 @@
 import pandas as pd
 
-from .data import Reader as DataReader
+from .data import Reader as DataReader, PDW
 from .answer import Reader as AnswerReader
 
 

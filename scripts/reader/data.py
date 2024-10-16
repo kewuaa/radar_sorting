@@ -1,11 +1,50 @@
+from typing import Callable, Iterator
+from dataclasses import dataclass
+
 import pandas as pd
 from pathlib import Path
+
+
+@dataclass(order=False, eq=False)
+class PDW:
+    """ pulse decription word."""
+
+    id: int
+    toa: float
+    doa: float
+    rf: float
+    pw: float
+    pa: float
+
+    @staticmethod
+    def names() -> list[str]:
+        return ["ID", "TOA", "DOA", "RF", "PW", "PA"]
+    #enddef
+
+    def values(self) -> list[int|float]:
+        return [self.id, self.toa, self.doa, self.rf, self.pw, self.pa]
+    #enddef
+
+    def __iter__(self) -> Iterator[tuple[str, int|float]]:
+        return zip(
+            self.names(),
+            self.values()
+        )
+    #enddef
+#endclass
 
 
 class Reader:
     """ data reader."""
 
-    def __init__(self, data_path: str | Path, *, duration_once: float, skip_first_line: bool) -> None:
+    def __init__(
+        self,
+        data_path: str | Path,
+        parse_line: Callable[[str], PDW],
+        *,
+        duration_once: float,
+        skip_first_line: bool,
+    ) -> None:
         if not Path(data_path).exists():
             raise RuntimeError("invalid data path")
         #endif
@@ -15,8 +54,9 @@ class Reader:
         if skip_first_line:
             next(self._iter)
         #endif
+        self._parse_line = parse_line
         self._start_toa = 0.
-        self._cache_pdw: list | None = None
+        self._cache_pdw: PDW | None = None
     #enddef
 
     def skip(
@@ -29,9 +69,9 @@ class Reader:
             end = self._start_toa
             def work() -> None:
                 line = next(self._iter)
-                toa, id, doa, rf, pw, pa, *_ = [float(v) for v in line.decode().split()]
-                if toa > end:
-                    self._cache_pdw = [int(id), toa, doa, rf, pw, pa]
+                pdw = self._parse_line(line.decode())
+                if pdw.toa > end:
+                    self._cache_pdw = pdw
                     raise StopIteration
                 #endif
             #enddef
@@ -63,17 +103,14 @@ class Reader:
         duration: float | None = None,
         n: int | None = None
     ) -> pd.DataFrame:
-        data = {"ID": [], "TOA": [], "DOA": [], "RF": [], "PW": [], "PA": []}
+        data = {name: [] for name in PDW.names()}
         if n is not None:
             count = 0
             def work() -> None:
                 nonlocal count
                 line = next(self._iter)
-                toa, id, doa, rf, pw, pa, *_ = [float(v) for v in line.decode().split()]
-                for name, value in zip(
-                    ["ID", "TOA", "DOA", "RF", "PW", "PA"],
-                    [int(id), toa, doa, rf, pw, pa]
-                ):
+                pdw = self._parse_line(line.decode())
+                for name, value in pdw:
                     data[name].append(value)
                 #endfor
                 count += 1
@@ -87,22 +124,19 @@ class Reader:
             end = self._start_toa
             def work() -> None:
                 line = next(self._iter)
-                toa, id, doa, rf, pw, pa, *_ = [float(v) for v in line.decode().split()]
-                if toa > end:
-                    self._cache_pdw = [int(id), toa, doa, rf, pw, pa]
+                pdw = self._parse_line(line.decode())
+                if pdw.toa > end:
+                    self._cache_pdw = pdw
                     raise StopIteration
                 #endif
-                for name, value in zip(
-                    ["ID", "TOA", "DOA", "RF", "PW", "PA"],
-                    [int(id), toa, doa, rf, pw, pa]
-                ):
+                for name, value in pdw:
                     data[name].append(value)
                 #endfor
             #enddef
         #endif
 
         if self._cache_pdw is not None:
-            for name, value in zip(["ID", "TOA", "DOA", "RF", "PW", "PA"], self._cache_pdw):
+            for name, value in self._cache_pdw:
                 data[name].append(value)
             #endfor
         #endif
@@ -117,12 +151,8 @@ class Reader:
     #enddef
 
     def read_to_end(self) -> pd.DataFrame:
-        def parse_line(line: bytes) -> list:
-            toa, id, doa, rf, pw, pa, *_ = [float(v) for v in line.decode().split()]
-            return [int(id), toa, doa, rf, pw, pa]
-        #enddef
-        data = pd.DataFrame([parse_line(line) for line in self._iter])
-        data.columns = ["ID", "TOA", "DOA", "RF", "PW", "PA"]
+        data = pd.DataFrame([self._parse_line(line.decode()).values() for line in self._iter])
+        data.columns = PDW.names()
         return data
     #enddef
 
@@ -135,8 +165,13 @@ class Reader:
 
 
 if __name__ == "__main__":
+    def parse_line(line: str) -> PDW:
+        toa, id, doa, rf, pw, pa, *_ = [float(v) for v in line.split()]
+        return PDW(int(id), toa, doa, rf, pw, pa)
+    #enddef
     reader = Reader(
         "data/PC_Competition_Data_1.txt",
+        parse_line,
         duration_once=1e8,
         skip_first_line=True
     )
