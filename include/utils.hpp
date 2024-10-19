@@ -140,7 +140,7 @@ int hist_ptp(const std::vector<T>& array) {
     auto max = min_max_of_data.second;
     double width = (*max - *min) / 10.;
     if (width < 1e-6) {
-        return 0;
+        return array.size();
     }
     size_t stat[10] = {0};
     for (auto v : array) {
