@@ -42,7 +42,7 @@ class Reader:
         data_path: str | Path,
         parse_line: Callable[[str], PDW],
         *,
-        duration_once: float,
+        duration_once: float | None = None,
         skip_first_line: bool,
     ) -> None:
         if not Path(data_path).exists():
@@ -120,6 +120,9 @@ class Reader:
             #enddef
         else:
             duration = duration or self._duration
+            if duration is None:
+                raise RuntimeError("default duration not set yet")
+            #endif
             self._start_toa += duration
             end = self._start_toa
             def work() -> None:
