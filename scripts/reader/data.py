@@ -55,8 +55,8 @@ class Reader:
             next(self._iter)
         #endif
         self._parse_line = parse_line
-        self._start_toa = 0.
-        self._cache_pdw: PDW | None = None
+        self._cache_pdw = parse_line(next(self._iter).decode())
+        self._start_toa = self._cache_pdw.toa
     #enddef
 
     def skip(
