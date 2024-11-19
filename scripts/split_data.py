@@ -62,6 +62,7 @@ async def split_data(
         data.set_index("ID", drop=False, inplace=True)
         for edw in answer:
             part: pd.DataFrame = data.loc[edw.used_pdw_id]
+            string = "\n".join([",".join(str(v) for v in row) for row in part.to_numpy()])
             if edw.id not in content_queue:
                 dest_dir = out_dir / str(edw.id)
                 if not dest_dir.exists():
@@ -69,11 +70,12 @@ async def split_data(
                 #endif
                 print(f"radar {edw.id} not in content_queue, create it")
                 content_queue[edw.id] = asyncio.Queue()
-                await content_queue[edw.id].put(part.to_string(None, index=False, header=True) + "\n")
+                headers = ",".join(data.columns.tolist())
+                await content_queue[edw.id].put(headers + "\n" + string + "\n")
                 task = asyncio.create_task(write_radar(edw.id, dest_dir / "data.txt"))
                 print(f"create {task.get_name()}")
             else:
-                await content_queue[edw.id].put(part.to_string(None, index=False, header=False) + "\n")
+                await content_queue[edw.id].put(string + "\n")
             #endif
             print(f"add content to content_queue[{edw.id}]")
         #endfor
