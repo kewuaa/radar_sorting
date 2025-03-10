@@ -109,6 +109,9 @@ namespace radar_sorting::main_select {
         auto rf_min = (*min_max_of_rf.first).rf;
         auto rf_max = (*min_max_of_rf.second).rf;
         auto rf_ptp = rf_max - rf_min;
+        if (rf_ptp < 1e-6) {
+            rf_ptp = 1.;
+        }
         auto min_max_of_pa = std::minmax_element(
             base_stream.begin(),
             base_stream.end(),
@@ -119,6 +122,9 @@ namespace radar_sorting::main_select {
         auto pa_min = (*min_max_of_pa.first).pa;
         auto pa_max = (*min_max_of_pa.second).pa;
         auto pa_ptp = pa_max - pa_min;
+        if (pa_ptp < 1e-6) {
+            pa_ptp = 1.;
+        }
         auto min_max_of_doa = std::minmax_element(
             base_stream.begin(),
             base_stream.end(),
@@ -129,6 +135,9 @@ namespace radar_sorting::main_select {
         auto doa_min = (*min_max_of_doa.first).doa;
         auto doa_max = (*min_max_of_doa.second).doa;
         auto doa_ptp = doa_max - doa_min;
+        if (doa_ptp < 1e-6) {
+            doa_ptp = 1.;
+        }
         // create data for dbscan
         NDArray<double, 2> data({stream.size(), 3});
         for (size_t row = 0; row < stream.size(); row++) {
