@@ -13,18 +13,8 @@ int main(int argc, char** argv) {
     auto config = config::initialize(argv[1]);
     data::Loader loader(argv[2], true, parse_line);
     auto stream = loader.read(1e5);
-    PDWStreamRef ref;
-    ref.reserve(stream.size());
-    for (auto& pdw : stream) {
-        ref.push_back(&pdw);
-    }
     std::vector<int> labels;
     labels.resize(stream.size(), -1);
-    std::vector<int*> labels_ref;
-    labels_ref.reserve(labels.size());
-    for (auto& label : labels) {
-        labels_ref.push_back(&label);
-    }
     int label_num = 0;
-    main_select::run(ref, labels_ref, label_num, config.main_select);
+    main_select::run({stream}, labels, label_num, config.main_select);
 }
