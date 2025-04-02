@@ -20,6 +20,7 @@ namespace radar_sorting::data {
             ~Loader();
             void skip(double duration);
             PDWStream read(double duration);
+            PDWStream read(size_t n);
     };
 }
 #endif
