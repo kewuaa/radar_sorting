@@ -1,5 +1,4 @@
 import asyncio
-import argparse
 from functools import partial
 from pathlib import Path
 
@@ -7,6 +6,8 @@ import pandas as pd
 
 import reader.answer
 import reader.data
+from reader import PDW
+from param_stat import stat
 
 
 content_queue: dict[int, asyncio.Queue[str | None]] = {}
@@ -47,7 +48,7 @@ async def split_data(
 ) -> None:
     beat = 0
     loop = asyncio.get_running_loop()
-    while True:
+    while beat < 10:
         beat += 1
         print("reading answer")
         # answer = answer_reader.read()
@@ -62,6 +63,7 @@ async def split_data(
         data.set_index("ID", drop=False, inplace=True)
         for edw in answer:
             part: pd.DataFrame = data.loc[edw.used_pdw_id]
+            stat(part)
             string = "\n".join([",".join(str(v) for v in row) for row in part.to_numpy()])
             if edw.id not in content_queue:
                 dest_dir = out_dir / str(edw.id)
@@ -88,11 +90,21 @@ async def split_data(
 #enddef
 
 
+def parse_line(line: str) -> PDW:
+    toa, id, doa, rf, pw, pa, *_ = [float(v) for v in line.split()]
+    return PDW(int(id), toa, doa, rf, pw, pa)
+#enddef
+
+
 async def main(data_path: str | Path, answer_path: str | Path) -> None:
     data_path = Path(data_path)
     answer_reader = reader.answer.Reader(answer_path)
-    data_reader = reader.data.Reader(data_path, duration_once=1e8, skip_first_line=True)
-    out_dir = data_path.parent / data_path.stem
+    data_reader = reader.data.Reader(
+        data_path,
+        parse_line,
+        skip_first_line=True
+    )
+    out_dir = data_path.parent / (data_path.stem + "_10beat")
     current_task = asyncio.current_task()
     assert current_task is not None
     try:
@@ -116,21 +128,10 @@ async def main(data_path: str | Path, answer_path: str | Path) -> None:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument(
-        "--data-path",
-        type=str,
-        help="data path",
-        required=True
-    )
-    parser.add_argument(
-        "--answer-path",
-        type=str,
-        help="answer path",
-        required=True
-    )
-    args = parser.parse_args()
+    data_no = 1
+    data_path = f"data/PC_Competition_Data_{data_no}.txt"
+    answer_path = f"data/ANSWER/PC_Competition_Data_{data_no}.RadarAnswer"
     loop = asyncio.new_event_loop()
     asyncio.set_event_loop(loop)
-    loop.run_until_complete(main(args.data_path, args.answer_path))
+    loop.run_until_complete(main(data_path, answer_path))
 #endif

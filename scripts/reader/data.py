@@ -1,37 +1,9 @@
-from typing import Callable, Iterator
-from dataclasses import dataclass
+from typing import Callable
 
 import pandas as pd
 from pathlib import Path
 
-
-@dataclass(order=False, eq=False)
-class PDW:
-    """ pulse decription word."""
-
-    id: int
-    toa: float
-    doa: float
-    rf: float
-    pw: float
-    pa: float
-
-    @staticmethod
-    def names() -> list[str]:
-        return ["ID", "TOA", "DOA", "RF", "PW", "PA"]
-    #enddef
-
-    def values(self) -> list[int|float]:
-        return [self.id, self.toa, self.doa, self.rf, self.pw, self.pa]
-    #enddef
-
-    def __iter__(self) -> Iterator[tuple[str, int|float]]:
-        return zip(
-            self.names(),
-            self.values()
-        )
-    #enddef
-#endclass
+from .types import PDW
 
 
 class Reader:
@@ -76,7 +48,7 @@ class Reader:
                 #endif
             #enddef
         elif n is not None:
-            count = 0
+            count = 0 if self._cache_pdw is None else 1
             def work() -> None:
                 nonlocal count
                 next(self._iter)
@@ -105,7 +77,7 @@ class Reader:
     ) -> pd.DataFrame:
         data = {name: [] for name in PDW.names()}
         if n is not None:
-            count = 0
+            count = 0 if self._cache_pdw is None else 1
             def work() -> None:
                 nonlocal count
                 line = next(self._iter)
@@ -142,6 +114,7 @@ class Reader:
             for name, value in self._cache_pdw:
                 data[name].append(value)
             #endfor
+            self._cache_pdw = None
         #endif
         while True:
             try:

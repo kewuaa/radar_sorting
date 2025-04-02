@@ -1,7 +1,8 @@
 import pandas as pd
 
-from .data import Reader as DataReader, PDW
+from .data import Reader as DataReader
 from .answer import Reader as AnswerReader
+from .types import EDW, PDW
 
 
 def collect(
