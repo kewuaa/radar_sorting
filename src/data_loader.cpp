@@ -47,4 +47,19 @@ namespace radar_sorting::data {
         res.shrink_to_fit();
         return res;
     }
+
+    PDWStream Loader::read(size_t n) {
+        size_t count = 0;
+        std::string line;
+        PDWStream res;
+        while (count < n && std::getline(file, line)) {
+            auto pdw = parse_line(line);
+            res.push_back(pdw);
+            count += 1;
+        }
+        if (!res.empty()) {
+            start = res.back().toa;
+        }
+        return res;
+    }
 }
