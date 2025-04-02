@@ -1,0 +1,1 @@
+/home/kewuaa/Projects/uestc-typst/template.typ

@@ -18,6 +18,18 @@ EDW数据库主要用于预分选，其中保存了雷达的关键信息，可�
   )
 ]
 
+对应`c++`中的结构体如下：
+#figure(
+  ```cpp
+  struct EDWLib {
+    std::vector<double> rf;
+    std::vector<double> pw;
+    std::vector<double> pri;
+  }
+  ```,
+  caption: [EDW库数据条目]
+) <EDWLibItem>
+
 其中有效值列表的有效值顺序也有意义，并非随机的，如参差类型的参数，有效值列表的
 顺序为有效值出现的先后顺序。
 
@@ -63,6 +75,31 @@ EDW为辐射源描述字，用于描述一个辐射源。其数据格式定义�
     [脉冲数量], [pulse_num], [M个，生成当前EDW使用的PDW个数]
   )
 ] <EDW_table>
+
+对应`c++`中的结构体如下：
+#figure(
+  ```cpp
+  struct Detail {
+    double min, mean, max;
+    std::vector<double> list;
+  };
+  enum class Mode {
+    Fixed,
+    Slip,
+    Uneven,
+    Group,
+    Jitter,
+  };
+  struct EDW {
+    Detail pri, rf, pw;
+    double doa, pa;
+    size_t used_pdw_num;
+    std::vector<uint64_t> id_list;
+    Mode mode;
+  }
+  ```,
+  caption: [EDW结构体]
+) <EDW>
 
 总体流程如下：
 
@@ -552,7 +589,7 @@ $ "mean"("degree") = arctan("mean"(sin("degree")) / "mean"(cos("degree"))) $
 + 首先，根据@pulse_correlation_algo 对簇中的脉冲进行提取
 + 其次，计算剩余脉冲数量，若大于一定阈值，则将其判定为抖动雷达，反之视作干扰脉冲，直接略过。
 
-== 参数提取
+== 雷达EDW特征参数提取
 
 整体流程如下：
 #figure(
@@ -645,7 +682,7 @@ c = (-1)/(sqrt(2) times "erfcinv"(3/2)) $
     40, 40, 40, 40, 40,
     20, 20, 20, 20, 20
   }$
-因此具体区分这三种类型需要在参数提取完成后根据$v(i)$的形式进一步判断。
+因此具体区分这三种类型需要对参数进行进一步的分析从而完成判断。
 #figure(image("assets/jitter_params.svg"), caption: [抖动类型参数]) <jitter_params>
 对于抖动类型参数，根据上图可以发现其与固定类型参数相比区别在于参数的分布范围较大，
 但是完全根据ptp值来判断抖动类型参数并不合适，因为滑变，参差和组变类型参数的变化范围同样可能很大。
@@ -672,6 +709,33 @@ c = (-1)/(sqrt(2) times "erfcinv"(3/2)) $
 KDE结果明显分布更为均匀，因此通过计算直方图或KDE的ptp结果的ptp值，若小于一定阈值，则说明其分布
 较为均匀，判定其为抖动类型参数。
 
+对于前面提到的滑变，参差和组变类的参数需要对进一步分析，因此需要观察参数是否存在某些特殊的性质，
+由@uneven_hist 可以发现，参数存在显著的聚集性，因此可以考虑通过聚类算法如DBSCAN来提取出每个参数簇。
+
+#grid(
+  columns: 2,
+  [#figure(image("assets/slip_dbscan.svg"), caption: [滑变参数DBSCAN结果]) <slip_dbscan>],
+  [#figure(image("assets/uneven_dbscan.svg"), caption: [参差参数DBSCAN结果]) <uneven_dbscan>],
+)
+其中@slip_dbscan 为@slip_params 的DBSCAN结果，@uneven_dbscan 为@uneven_params 的DBSCAN结果。
+#figure(image("assets/group_dbscan.svg"), caption: [组变参数DBSCAN结果]) <group_dbscan>
+@group_dbscan 为@group_params DBSCAN结果。
+
+可以发现，对于滑变和参差类型参数，每个聚类簇的均值就对应一个有效值，因此可以简单的通过DBSCAN聚类后
+计算每个簇的簇内均值即可求得有效值，而有效值的顺序可以通过取出每个簇中的第一个值，根据对应的TOA进行
+排序即可得到有效值的正确顺序，进而区分滑变和参差类型参数，有效值单调递增或者单调递减的为滑变，反之为参差。
+
+#figure(image("assets/valid_list_sorting.excalidraw.svg"), caption: [有效值顺序确定])
+
+而对于组变类型参数，从@group_dbscan 可以发现，DBSCAN虽然可以将不同的有效值区分开来，但是对于相同的
+有效值，就无法区分。从组变类型参数的特性我们可以知道，相同的有效值会邻近出现，同时观察@group_dbscan
+我们就可以发现，DBSCAN得到的每个簇内的参数在横坐标上也存在聚集性，因此借助TOA，我们对初次聚类的每个簇
+在使用TOA进行一次聚类，如下
+#figure(image("assets/group_dbscan_toa.svg"), caption: [TOA作为横坐标的组变参数聚类结果])
+#figure(image("assets/toa_dbscan.svg"), caption: [TOA二次聚类]) <toa_recluster>
+如@toa_recluster，单独取出一个聚类簇后在对TOA进行聚类，可以发现这样能将组变参数的每个组区分开，进而可以
+得到相同有效值的个数，完成参数提取。
+
 总结如下：
 
 #figure(
@@ -681,7 +745,7 @@ KDE结果明显分布更为均匀，因此通过计算直方图或KDE的ptp结�
     node(
       pos: (1, 0),
       stroke: none,
-      label: [输入参数$P(n)$]
+      label: [输入参数$P(n)$，以及对应的TOA序列$t(n)$]
     ), edge("-|>"),
     node(
       pos: (1, 1),
@@ -701,8 +765,8 @@ KDE结果明显分布更为均匀，因此通过计算直方图或KDE的ptp结�
     node(
       pos: (1, 3),
       label: [
-        直方图统计，并计算直方图的ptp值\
-        或者计算KDE，并计算概率密度的ptp值
+        直方图统计，并计算直方图的ptp值(对于DOA)\
+        或者计算KDE(对于RF)，并计算概率密度的ptp值
       ]
     ), edge("-|>"),
     node(
@@ -718,103 +782,11 @@ KDE结果明显分布更为均匀，因此通过计算直方图或KDE的ptp结�
     edge((1, 4), "d", "-|>", label: [*No*]),
     node(
       pos: (1, 5),
-      label: [滑变，参差，组变类型]
+      label: [根据@judge_slip_uneven_group 做出进一步判断]
     )
   ),
   caption: [参数类型判断]
 )
-
-=== 参数提取
-
-#let extract_tabel(
-  min,
-  mean,
-  max,
-  valid_num,
-  valid_list,
-  caption: none,
-) = {
-  set table(align: center + horizon)
-  figure(
-    caption: caption,
-    table(
-      columns: (1fr, 1fr),
-      [最大值], [#min],
-      [均值], [#mean],
-      [最小值], [#max],
-      [有效值个数], [#valid_num],
-      [有效值列表], [#valid_list.map(str).join(", ")]
-    )
-  )
-}
-对于抖动和固定类型的参数，提取方式比较简单。而其他类型较为复杂，则需要利用@DBSCAN 提到的DBSCAN算法来完成提取。
-
-首先对于固定类型参数，由于实际参数测量存在一定误差，因此参数值并不是完全固定的，存在一定程度的波动，
-如@fixed_params 所示。要提取参数可通过计算整体的均值，同时作为最大最小值和唯一有效值。
-#extract_tabel(
-  caption: [@fixed_params 的参数提取结果],
-  10, 10, 10, 1, (10,),
-)
-
-对于滑变类型、参差类型和组变类型，从@uneven_hist 中可以发现，参数存在聚集性因此考虑通过
-聚类算法如DBSCAN来提取出每个参数簇。
-
-#grid(
-  columns: 2,
-  [#figure(image("assets/slip_dbscan.svg"), caption: [滑变参数DBSCAN结果]) <slip_dbscan>],
-  [#figure(image("assets/uneven_dbscan.svg"), caption: [参差参数DBSCAN结果]) <uneven_dbscan>],
-)
-其中@slip_dbscan 为@slip_params 的DBSCAN结果，@uneven_dbscan 为@uneven_params 的DBSCAN结果。
-#figure(image("assets/group_dbscan.svg"), caption: [组变参数DBSCAN结果]) <group_dbscan>
-@group_dbscan 为@group_params DBSCAN结果。
-
-可以发现，对于滑变和参差类型参数，每个聚类簇的均值就对应一个有效值，因此可以简单的通过DBSCAN聚类后
-计算每个簇的簇内均值即可求得有效值，而有效值的顺序可以通过取出每个簇中的第一个值，根据对应的TOA进行
-排序即可得到有效值的正确顺序。
-
-@slip_params 的参数提取结果如下
-#extract_tabel(
-  caption: [滑变参数的参数提取结果],
-  40, 25, 10, 4, (10, 20, 30, 40)
-)
-@uneven_params 的参数提取结果如下
-#extract_tabel(
-  caption: [参差参数的参数提取结果],
-  40, 25, 10, 4, (10, 30, 40, 20)
-)
-
-而从@group_dbscan 可以发现，对于组变类型参数，DBSCAN虽然可以将不同的有效值区分开来，但是对于相同的
-有效值，就无法区分。从组变类型参数的特性我们可以知道，相同的有效值会邻近出现，同时观察@group_dbscan
-我们就可以发现，DBSCAN得到的每个簇内的参数在横坐标上也存在聚集性，因此借助TOA，我们对初次聚类的每个簇
-在使用TOA进行一次聚类，如下
-#figure(image("assets/group_dbscan_toa.svg"), caption: [TOA作为横坐标的组变参数聚类结果])
-#figure(image("assets/toa_dbscan.svg"), caption: [TOA二次聚类]) <toa_recluster>
-如@toa_recluster，单独取出一个聚类簇后在对TOA进行聚类，可以发现这样能将组变参数的每个组区分开，进而可以
-得到相同有效值的个数，完成参数提取。
-
-@group_params 的参数提取结果如下
-#extract_tabel(
-  caption: [组变参数的参数提取结果],
-  40, 25, 10, 4, {
-    let values = ()
-    for v in (10, 30, 40, 20) {
-      for _ in range(5) {
-        values.push(v)
-      }
-    }
-    values
-  }
-)
-对于抖动类型参数，直接计算其最大最小值以及均值即可。
-
-@jitter_params 的参数提取结果如下
-#extract_tabel(
-  caption: [抖动参数的参数提取结果],
-  110, 100, 90, 0, ()
-)
-
-总结上述内容，提取参数的过程如下，由于固定和组变类型的提取方式较为简单，
-故下图只介绍了对滑变，参差，组变类型参数的提取流程。
 
 #figure(
   diagram(
@@ -875,7 +847,7 @@ KDE结果明显分布更为均匀，因此通过计算直方图或KDE的ptp结�
     edge((0, 2), "r", "-|>", label: [*No*]),
     node(
       pos: (1, 2),
-      label: [异常退出]
+      label: [回退为抖动类型]
     ),
 
     edge((0, 4), "r", "-|>", label: [*No*]),
@@ -908,8 +880,97 @@ KDE结果明显分布更为均匀，因此通过计算直方图或KDE的ptp结�
       label: [参差类型]
     )
   ),
-  caption: [滑变、参差、组变类型参数提取过程]
-)
+  caption: [滑变、参差、组变类型判断]
+) <judge_slip_uneven_group>
+
+=== EDW特征参数提取
+
+#let extract_tabel(
+  min,
+  mean,
+  max,
+  valid_num,
+  valid_list,
+  caption: none,
+) = {
+  set table(align: center + horizon)
+  figure(
+    caption: caption,
+    table(
+      columns: (1fr, 1fr),
+      [最大值], [#min],
+      [均值], [#mean],
+      [最小值], [#max],
+      [有效值个数], [#valid_num],
+      [有效值列表], [#valid_list.map(str).join(", ")]
+    )
+  )
+}
+
+EDW特征参数提取即得到如@EDW_table 的一张表。
+
+- DOA
+
+  计算DOA的整体均值以及标准差。
+
+- PA
+
+  计算PA的整体最大值，并保存其序列。
+
+- PRI, RF, PW
+
+  这三个雷达参数的特征提取较DOA和PA略微复杂，需要应用前文提到的
+  方法先进行参数类型判断，在进一步提取参数特征参数。
+
+  首先对于固定类型参数，由于实际参数测量存在一定误差，因此参数值并不是完全固定的，存在一定程度的波动，
+  如@fixed_params 所示。要提取参数可通过计算整体的均值，同时作为最大最小值和唯一有效值。
+  #extract_tabel(
+    caption: [@fixed_params 的参数提取结果],
+    10, 10, 10, 1, (10,),
+  )
+
+  对于滑变，参差和组变类型的参数，在判断参数类型的部分已经得到了参数的有效值列表。
+  只需要在此基础上进行最大最小和均值的计算，并记录参数类型。
+
+  @slip_params 的参数提取结果如下
+  #extract_tabel(
+    caption: [滑变参数的参数提取结果],
+    40, 25, 10, 4, (10, 20, 30, 40)
+  )
+  @uneven_params 的参数提取结果如下
+  #extract_tabel(
+    caption: [参差参数的参数提取结果],
+    40, 25, 10, 4, (10, 30, 40, 20)
+  )
+  @group_params 的参数提取结果如下
+  #extract_tabel(
+    caption: [组变参数的参数提取结果],
+    40, 25, 10, 4, {
+      let values = ()
+      for v in (10, 30, 40, 20) {
+        for _ in range(5) {
+          values.push(v)
+        }
+      }
+      values
+    }
+  )
+
+  对于抖动类型参数，直接计算其最大最小值以及均值即可。
+  @jitter_params 的参数提取结果如下
+  #extract_tabel(
+    caption: [抖动参数的参数提取结果],
+    110, 100, 90, 0, ()
+  )
+
+  除此之外，PRI还有一个特有的特征参数，即框架周期，通过对有效值列表中的有效值进行求和，即可得到。
+  例如
+  - PRI有效值为${10, 30, 40, 20}$时，对应的框架周期为$10+30+40+20=100$，
+  - PRI有效值为${10, 10, 30, 30, 40, 40, 20, 20}$时，对应的框架周期为$10+10+30+30+40+40+20+20=200$
+
+- 脉冲数量
+
+  统计生成当前EDW使用的脉冲数量。
 
 == EDW库更新
 
@@ -918,41 +979,6 @@ EDW数据库中保存的实际上就是一系列已知雷达的RF,PW和pri三者
 存在的话对其进行更新，不存在的话将其加入数据库。
 
 最关键的点在与如何判断雷达与数据库中的雷达的相似性。
-
-#figure(
-  ```cpp
-  struct EDWLib {
-    std::vector<double> rf;
-    std::vector<double> pw;
-    std::vector<double> pri;
-  }
-  ```,
-  caption: [EDW库数据条目]
-) <EDWLibItem>
-
-#figure(
-  ```cpp
-  struct Detail {
-    double min, mean, max;
-    std::vector<double> list;
-  };
-  enum class Mode {
-    Fixed,
-    Slip,
-    Uneven,
-    Group,
-    Jitter,
-  };
-  struct EDW {
-    Detail pri, rf, pw;
-    double doa, pa;
-    size_t used_pdw_num;
-    std::vector<uint64_t> id_list;
-    Mode mode;
-  }
-  ```,
-  caption: [EDW结构体]
-) <EDW>
 
 #algorithm(
   title: [EDW数据库更新],

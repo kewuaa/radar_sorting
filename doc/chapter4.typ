@@ -111,3 +111,131 @@ MinPts 表示邻域中的数据个数。
 )
 
 == 仿真实验
+
+#figure(
+  caption: [数据集描述],
+  table(
+    columns: 7,
+    stroke: none,
+    table.hline(stroke: 2pt),
+    [], [std], [Radar 0], [Radar 1], [Radar 2], [Radar 3], [Radar 4],
+    table.hline(),
+    [DOA ($degree$)], [1], [13], [11], [12], [10], [20],
+    [RF (MHz)], [1], [1121], [1115], [1111], [1100], [1110],
+    [PW ($mu$s)], [0.1], [1], [2], [3], [1], [2],
+    table.hline(stroke: 2pt),
+  )
+)<chapter4_data>
+
+#figure(
+  caption: [数据集],
+  image("assets/chapter1_data.jpg")
+)
+
+如@chapter4_data，每行代表一个雷达，最后一行代表参数的标准差。
+
+#figure(
+  caption: [
+    使用DOA, RF, PW进行三维聚类\
+    第一行为真实标签\
+    第二行为DBSCAN聚类结果, 领域半径为1，最小聚类点数为5\
+    第三行为KMEANS聚类结果, 聚类数设置为5
+  ],
+  image("assets/chapter1_cluster_result_no_norm.svg")
+)
+
+#figure(
+  caption: [聚类结果],
+  table(
+    columns: 7,
+    table.header(
+      [], [算法], [Radar 0], [Radar 1], [Radar 2], [Radar 3], [Radar 4],
+    ),
+    [真实脉冲数], [], [1409], [1192], [911], [815], [673],
+    table.cell(rowspan: 2)[#align(center+horizon)[分选脉冲数]],
+      [DBSCAN], [3510], [0], [0], [814], [672],
+      [KMEANS], [1408], [1181], [923], [815], [673],
+    table.cell(rowspan: 2)[#align(center+horizon)[正确脉冲数]],
+      [DBSCAN], [1407], [0], [0], [814], [672],
+      [KMEANS], [1407], [1168], [899], [815], [673],
+    table.cell(rowspan: 2)[#align(center+horizon)[召回率]],
+      [DBSCAN], [0.9985], [0], [0], [0.9987], [0.9985],
+      [KMEANS], [0.9985], [0.9806], [0.9868], [1], [1],
+    table.cell(rowspan: 2)[#align(center+horizon)[精确率]],
+      [DBSCAN], [0.4008], [0], [0], [1], [1],
+      [KMEANS], [0.9992], [0.9889], [0.9739], [1], [1],
+    table.hline(stroke: 2pt)
+  )
+)
+
+从上图中可以发现，DBSCAN的聚类数相比真实雷达数量减少了，而KMEANS
+由于通过先验信息设置了正确的聚类数量，但是从图中可以发现他的分类并不
+准确，存在很多错误的分类。
+
+考虑到DBSCAN是通过数据密度进行聚类的，邻域半径的选取很大程度上影响了
+聚类的准确性，而用于聚类的雷达参数DOA, RF, PW的尺度不同，领域半径的设置
+很难同时满足每个参数。因此通过对每个参数进行归一化统一参数的尺度后在进行聚类，
+得到的结果如下。
+
+#figure(
+  caption: [
+    对DOA, RF, PW进行归一化后聚类\
+    第一行为真实标签\
+    第二行为DBSCAN聚类结果, 领域半径为0.15，最小聚类点数为5\
+    第三行为KMEANS聚类结果, 聚类数设置为5
+  ],
+  image("assets/chapter1_cluster_result_with_norm.svg")
+)
+
+#figure(
+  caption: [聚类结果],
+  table(
+    columns: 7,
+    table.header(
+      [], [算法], [Radar 0], [Radar 1], [Radar 2], [Radar 3], [Radar 4],
+    ),
+    [真实脉冲数], [], [1409], [1192], [911], [815], [673],
+    table.cell(rowspan: 2)[#align(center+horizon)[分选脉冲数]],
+      [DBSCAN], [1409], [1192], [911], [815], [673],
+      [KMEANS], [1409], [1192], [911], [815], [673],
+    table.cell(rowspan: 2)[#align(center+horizon)[正确脉冲数]],
+      [DBSCAN], [1409], [1192], [911], [815], [673],
+      [KMEANS], [1409], [1192], [911], [815], [673],
+    table.cell(rowspan: 2)[#align(center+horizon)[召回率]],
+      [DBSCAN], [1], [1], [1], [1], [1],
+      [KMEANS], [1], [1], [1], [1], [1],
+    table.cell(rowspan: 2)[#align(center+horizon)[精确率]],
+      [DBSCAN], [1], [1], [1], [1], [1],
+      [KMEANS], [1], [1], [1], [1], [1],
+    table.hline(stroke: 2pt)
+  )
+)
+
+可以发现归一化后，DBSCAN和KMEANS都能很好的完成分类，但是由于KMEANS需要先验设置聚类数，
+相比之下DBSCAN具有更好的自适应性，能够满足提前不知道聚类数的情况。
+
+
+#figure(
+  caption: [数据集描述],
+  table(
+    columns: 7,
+    stroke: none,
+    table.hline(stroke: 2pt),
+    [], [std], [Radar 0], [Radar 1], [Radar 2], [Radar 3], [Radar 4],
+    table.hline(),
+    [DOA ($degree$)], [1], [13], [11], [12], [10], [20],
+    [RF (MHz)], [1], [1121], [1115], [1111], [1100], [1113],
+    [PW ($mu$s)], [0.1], [1], [2], [3], [1], [2],
+    table.hline(stroke: 2pt),
+  )
+)<chapter4_data_new>
+
+
+#figure(
+  caption: [对RF和PW进行聚类的结果],
+  image("assets/chapter4_cluster_result.svg"),
+)
+
+可以发现，由于KMEANS设置了聚类数量，尽管在RF和PW两个维度上数据不能分成5类，
+KMEANS仍然会得到五个簇,会错误的将一个簇分开，而DBSCAN不会有这样的错误，尽管
+不能正确将两个混在一起的簇分开，但是不会将同一个簇拆分开。

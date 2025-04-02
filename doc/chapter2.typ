@@ -37,12 +37,15 @@ PDW各参数的物理意义如@pdw_diagram 所示。经典的雷达辐射源分�
   // + 伪随机捷变频
   //   $ f_i = f_0 + B(2*"rand"(0, 1)-1) $
   //   #figure(image("assets/slip_rf_rand.svg"), caption: [伪随机捷变频, $f_0 = 1000$, $B = 10$])
-  + 频率步进
-    $ f_i = f_0 + i Delta f $
-    #figure(image("assets/slip_rf_step.svg"), caption: [频率步进, $f_0 = 1000$, $Delta f = 10$])
-  + 正弦捷变频
-    $ f_i = f_0 + (B/2)sin(2 pi f_m (i-1) T_r) $
-    #figure(image("assets/slip_rf_sin.svg"), caption: [正弦捷变频, $f_0 = 1000$, $B = 10$])
+  #[
+    #set enum(numbering: "(a)")
+    + 频率步进
+      $ f_i = f_0 + i Delta f $
+      #figure(image("assets/slip_rf_step.svg"), caption: [频率步进, $f_0 = 1000$, $Delta f = 10$])
+    + 正弦捷变频
+      $ f_i = f_0 + (B/2)sin(2 pi f_m (i-1) T_r) $
+      #figure(image("assets/slip_rf_sin.svg"), caption: [正弦捷变频, $f_0 = 1000$, $B = 10$])
+  ]
 
   其中$f_0$为中心频率，$B$为最大频率捷变带宽，$Delta f$为频率步进量。
 
