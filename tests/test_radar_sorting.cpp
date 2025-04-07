@@ -132,8 +132,10 @@ int main(int argc, char** argv) {
     if (argc < 2) {
         throw std::runtime_error("no arguments");
     }
-    auto config = radar_sorting::config::initialize(argv[1]);
-    std::filesystem::path data_file(argv[2]);
+    auto config = radar_sorting::config::initialize(
+        std::filesystem::absolute(argv[1]).string()
+    );
+    std::filesystem::path data_file(std::filesystem::absolute(argv[2]));
     data::Loader loader(data_file.string(), true, parse_line);
     EDWLib edw_lib;
     std::ofstream f;
