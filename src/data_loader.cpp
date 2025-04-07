@@ -36,7 +36,11 @@ namespace radar_sorting::data {
             res.push_back(*cache);
             cache = std::nullopt;
         }
-        while (std::getline(file, line)) {
+        while (!file.eof()) {
+            std::getline(file, line);
+            if (line.empty()) {
+                break;
+            }
             auto pdw = parse_line(line);
             if (pdw.toa > end) {
                 cache = std::make_optional(pdw);
@@ -52,7 +56,11 @@ namespace radar_sorting::data {
         size_t count = 0;
         std::string line;
         PDWStream res;
-        while (count < n && std::getline(file, line)) {
+        while (count < n && !file.eof()) {
+            std::getline(file, line);
+            if (line.empty()) {
+                break;
+            }
             auto pdw = parse_line(line);
             res.push_back(pdw);
             count += 1;
