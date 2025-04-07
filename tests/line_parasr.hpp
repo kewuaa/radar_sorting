@@ -14,7 +14,7 @@ static std::vector<double> split(const std::string_view str) {
     int length = (int)str.size();
     const char* pos = str.data();
     while (pos - str.data() < length && *pos != '\r' && *pos != '\n') {
-        if (*pos == ' ') {
+        if (*pos == ',' or *pos == ' ') {
             pos += 1;
             continue;
         }
@@ -28,13 +28,12 @@ static std::vector<double> split(const std::string_view str) {
 
 inline PDW parse_line(const std::string_view line) {
     auto values = split(line);
-    assert(values.size() > 6);
     return PDW {
-        .toa = values[0] / 1e3,
+        .toa = values[1] / 1e3,
         .doa = values[2],
         .rf = values[3],
         .pw = values[4],
         .pa = values[5],
-        .id = (uint64_t)values[1]
+        .id = (uint64_t)values[0]
     };
 }
