@@ -32,19 +32,14 @@ clustering = cmake.subproject('clustering', options: clustering_opts)
 clustering_dep = clustering.dependency('clustering_header_lib')
 tomlplusplus_dep = dependency('tomlplusplus')
 
-fftw3_use_subproject = false
-fftw3_dep = dependency('fftw3', required: false, allow_fallback: false)
-if not fftw3_dep.found()
-  fftw3_opts = cmake.subproject_options()
-  fftw3_opts.add_cmake_defines({
-    'BUILD_TESTS': false,
-    'CMAKE_BUILD_TYPE': 'release',
-    'CMAKE_POLICY_VERSION_MINIMUM': '3.5'
-  })
-  fftw3 = cmake.subproject('fftw3', options: fftw3_opts)
-  fftw3_dep = fftw3.dependency('fftw3')
-  fftw3_use_subproject = true
-endif
+fftw3_opts = cmake.subproject_options()
+fftw3_opts.add_cmake_defines({
+  'BUILD_TESTS': false,
+  'CMAKE_BUILD_TYPE': 'release',
+  'CMAKE_POLICY_VERSION_MINIMUM': '3.5'
+})
+fftw3 = cmake.subproject('fftw3', options: fftw3_opts)
+fftw3_dep = fftw3.dependency('fftw3')
 
 if system == 'windows'
   add_project_arguments('-D_USE_MATH_DEFINES', language: 'cpp')
@@ -73,7 +68,6 @@ pulse_correlation_lib = library(
   'pulse_correlation',
   sources: ['src/pulse_correlation.cpp'],
   include_directories: include_dirs,
-  cpp_args: fftw3_use_subproject ? ['-DINCLUDE_FFTW3_API_DIRECTORY'] : [],
   dependencies: [tomlplusplus_dep, fftw3_dep],
   gnu_symbol_visibility: 'hidden'
 )
