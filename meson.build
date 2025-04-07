@@ -118,17 +118,16 @@ edw_update_lib = library(
 radar_sorting_lib = library(
   'radar_sorting',
   sources: [
+    'src/preselect.cpp',
+    'src/pulse_correlation.cpp',
+    'src/main_select.cpp',
+    'src/param_extract.cpp',
     'src/radar_sorting.cpp',
+    'src/edw_update.cpp',
     'src/edw.cpp'
   ],
   include_directories: include_dirs,
-  link_with: [
-    preselect_lib,
-    main_select_lib,
-    param_extract_lib,
-    edw_update_lib
-  ],
-  dependencies: [tomlplusplus_dep],
+  dependencies: [fftw3_dep, clustering_dep, tomlplusplus_dep],
   gnu_symbol_visibility: 'hidden'
 )
 
