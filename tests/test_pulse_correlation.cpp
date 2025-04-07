@@ -16,7 +16,7 @@ std::vector<double> read_toa(std::string path) {
     std::vector<double> toa;
     if (f.is_open()) {
         while (f >> v) {
-            toa.push_back(v / 1e3);
+            toa.push_back(v);
         }
     } else {
         throw std::runtime_error("open file failed");
