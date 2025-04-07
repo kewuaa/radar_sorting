@@ -5,7 +5,7 @@
 #include "data_loader.hpp"
 #include "radar_sorting.hpp"
 #include "line_parasr.hpp"
-#define OUTPUT_BINARY
+// #define OUTPUT_BINARY
 
 
 #ifdef OUTPUT_BINARY
