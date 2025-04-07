@@ -1,10 +1,3 @@
-# dependency
-
-run `git clone submodule update --init --recursive` to get `clustering`
-
-`fftw3` is also needed, for linux, it will automaticly detect system installed fftw,
-for windows, you could set customize fftw path by pass -Dfftw_dir=/path/to/fftw_dir.
-
 # build
 
 ```
