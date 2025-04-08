@@ -4,8 +4,4 @@
 __pycache__/
 /build*
 /data
-/tests/*.txt
-/subprojects/*
-!/subprojects/*.wrap
-!/subprojects/packagefiles
 doc/data

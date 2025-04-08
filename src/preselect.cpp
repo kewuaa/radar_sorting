@@ -1,3 +1,4 @@
+#include <cassert>
 #include <cmath>
 
 #ifdef DEBUG

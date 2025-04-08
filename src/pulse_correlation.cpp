@@ -3,7 +3,7 @@
 #include <stdexcept>
 #include <cmath>
 
-#include "api/fftw3.h"
+#include "fftw3.h"
 
 #include "utils.hpp"
 #include "pulse_correlation.hpp"
@@ -59,8 +59,8 @@ namespace radar_sorting::pulse_correlation {
                 int max_offset = std::min(index, combine_width);
                 for (int offset = 0; offset < max_offset; offset++) {
                     int i = index - offset;
-                    stat[i].emplace_back(
-                        toa.index()[head], toa.index()[tail]
+                    stat[i].push_back(
+                        {toa.index()[head], toa.index()[tail]}
                     );
                 }
             }
