@@ -1,12 +1,24 @@
+# requirements
+
+* cmake
+* c++ compiler support c++20
+
 # build
 
-```
-# setup build directory, set buildtype to release(debug/debugoptimized/release)
-meson setup build_release --buildtype=release
-# compile
-meson compile -C build_release
-# run test
-meson test -C build_release test_radar_sorting --test-args /path/to/dataset
+```sh
+cmake -B build -S . -G "Ninja" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=path/to/install
+cmake --build build
+cmake --install build
 ```
 
-result will saved in /path/to/dataset/../RESULT/002/
+executable will be installed to `path/to/install/bin`
+
+# usage
+
+```sh
+test_radar_sorting [config_path] [data_path]
+```
+
+default config file is `config.toml`, you can modified it to fit you requirements.
+
+result will saved in `path/to/data/../RESULT/002`
