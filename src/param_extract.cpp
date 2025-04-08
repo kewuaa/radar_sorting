@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cstring>
 
 #include "clustering/dbscan.h"
@@ -31,10 +32,12 @@ namespace radar_sorting::param_extract {
         }
         std::vector<double> centers;
         std::vector<int> count;
+        std::vector<size_t> first_idx;
         double sum = 0.;
         int size = array.size();
         centers.resize(dbscan.nClusters(), 0.);
         count.resize(dbscan.nClusters(), 0);
+        first_idx.resize(dbscan.nClusters(), size);
         for (size_t i = 0; i < array.size(); i++) {
             int label = dbscan.labels()[i];
             if (label < 0) {
@@ -44,9 +47,25 @@ namespace radar_sorting::param_extract {
             sum += array[i];
             centers[label] += array[i];
             count[label] += 1;
+            first_idx[label] = std::min(first_idx[label], i);
         }
         for (size_t i = 0; i < centers.size(); i++) {
             centers[i] /= count[i];
+        }
+        // insert sort
+        for (size_t i = 1; i < centers.size(); i++) {
+            auto idx = first_idx[i];
+            auto center = centers[i];
+            for (size_t j = i-1; j >= -1; j--) {
+                if (j >= 0 && first_idx[j] > idx) {
+                    first_idx[j+1] = first_idx[j];
+                    centers[j+1] = centers[j];
+                } else {
+                    first_idx[j+1] = idx;
+                    centers[j+1] = center;
+                    break;
+                }
+            }
         }
         auto min_max = std::minmax_element(centers.begin(), centers.end());
         return {
