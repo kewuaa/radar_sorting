@@ -129,8 +129,8 @@ void ensure_directory(const std::filesystem::path& dest_dir) {
 int main(int argc, char** argv) {
     using namespace radar_sorting;
 
-    if (argc < 2) {
-        throw std::runtime_error("no arguments");
+    if (argc < 3) {
+        throw std::runtime_error("no enough arguments");
     }
     auto config = radar_sorting::config::initialize(
         std::filesystem::absolute(argv[1]).string()
