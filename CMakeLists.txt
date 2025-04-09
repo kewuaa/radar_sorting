@@ -12,6 +12,8 @@ if (NOT CMAKE_BUILD_TYPE)
     SET(CMAKE_BUILD_TYPE Debug)
 endif()
 
+FIND_PACKAGE(spdlog REQUIRED)
+
 INCLUDE(FetchContent)
 
 FetchContent_Declare(
@@ -30,6 +32,11 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(fftw3 tomlplusplus clustering)
 
 ADD_LIBRARY(radar_sorting)
+TARGET_COMPILE_DEFINITIONS(
+    radar_sorting
+    PRIVATE
+        SPDLOG_ACTIVE_LEVEL=SPDLOG_LEVEL_DEBUG
+)
 TARGET_INCLUDE_DIRECTORIES(
     radar_sorting
     PUBLIC
@@ -55,6 +62,7 @@ TARGET_LINK_LIBRARIES(
         fftw3
         tomlplusplus::tomlplusplus
         clustering_header_lib
+        spdlog::spdlog
 )
 
 ADD_EXECUTABLE(test_radar_sorting)

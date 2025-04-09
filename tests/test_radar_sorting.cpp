@@ -2,6 +2,8 @@
 #include <filesystem>
 #include <fstream>
 
+#include <spdlog/spdlog.h>
+
 #include "data_loader.hpp"
 #include "radar_sorting.hpp"
 #include "line_parasr.hpp"
@@ -159,8 +161,7 @@ int main(int argc, char** argv) {
         if (stream.empty()) {
             break;
         }
-        printf("BEAT: %d\n", beat);
-        auto edws = radar_sorting::run(stream, edw_lib, config);
+        SPDLOG_INFO("BEAT: %d\n", beat);
 #ifdef OUTPUT_BINARY
         size_t total_size = sizeof(head) + sizeof(uint32_t);
         uint32_t edw_num = edws.size();

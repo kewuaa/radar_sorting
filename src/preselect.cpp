@@ -1,12 +1,7 @@
 #include <cassert>
 #include <cmath>
 
-#ifdef DEBUG
-#include <cstdio>
-#define PRESELECT_PRINT(NUM) std::printf("preselect %ld\n", NUM)
-#else
-#define PRESELECT_PRINT(NUM)
-#endif
+#include <spdlog/spdlog.h>
 
 #include "utils.hpp"
 #include "preselect.hpp"
@@ -106,7 +101,9 @@ namespace radar_sorting::preselect {
                 list_set(labels, part, label_num);
                 used_edw[label_num] = &edw;
                 label_num += 1;
-                PRESELECT_PRINT(part.size());
+                SPDLOG_INFO("preselect %ld", part.size());
+            } else {
+                SPDLOG_DEBUG("skip for percent %lf < %lf", perc, config.threshold);
             }
         }
 

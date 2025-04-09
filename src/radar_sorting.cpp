@@ -1,3 +1,5 @@
+#include <spdlog/spdlog.h>
+
 #include "radar_sorting.hpp"
 
 
@@ -12,7 +14,7 @@ namespace radar_sorting {
         if (stream.empty()) {
             std::runtime_error("empty PDW stream");
         }
-        printf("size of PDW stream: %ld\n", stream.size());
+        SPDLOG_INFO("size of PDW stream: %ld\n", stream.size());
         std::vector<EDW> edws;
         int label_num = 0;
         int preselect_label_num = 0;
@@ -20,7 +22,7 @@ namespace radar_sorting {
         std::vector<int> labels;
         labels.resize(stream.size(), -1);
         if (edw_lib.empty()) {
-            printf("edw libary is empty, run main select directly\n");
+            SPDLOG_INFO("edw libary is empty, run main select directly\n");
             main_select::run(
                 {stream},
                 labels,
@@ -28,7 +30,7 @@ namespace radar_sorting {
                 config.main_select
             );
         } else {
-            printf("run preselect first\n");
+            SPDLOG_INFO("run preselect first\n");
             preselect_used_edw = preselect::run(stream, labels, edw_lib, config.preselect);
             label_num = preselect_label_num = preselect_used_edw.size();
             std::vector<int> index;
@@ -38,8 +40,8 @@ namespace radar_sorting {
                 }
             }
             if (!index.empty()) {
-                printf("remain stream size: %ld\n", index.size());
-                printf("run main select\n");
+                SPDLOG_INFO("remain stream size: %ld\n", index.size());
+                SPDLOG_INFO("run main select\n");
                 main_select::run({stream, std::move(index)}, labels, label_num, config.main_select);
             }
         }
@@ -52,7 +54,7 @@ namespace radar_sorting {
             }
             splits[labels[i]].push_back(i);
         }
-        printf("extract parameters\n");
+        SPDLOG_INFO("extract parameters\n");
         for (int label = 0; label < preselect_label_num; label++) {
             if (splits[label].empty()) {
                 continue;

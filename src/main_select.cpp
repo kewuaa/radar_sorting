@@ -1,10 +1,7 @@
 #include <algorithm>
 #include <cmath>
-#ifdef DEBUG
-#define MAIN_SELECT_PRINT(NUM) std::printf("main select %ld\n", NUM)
-#else
-#define MAIN_SELECT_PRINT(NUM)
-#endif
+
+#include <spdlog/spdlog.h>
 
 #include "clustering/dbscan.h"
 
@@ -55,7 +52,9 @@ namespace radar_sorting::main_select {
                 auto doa1 = doa[label1] / count[label1];
                 auto doa2 = doa[label2] / count[label2];
                 auto doa_diff = std::abs(doa1 - doa2);
-                auto rf_diff = std::abs(rf[label1]/count[label1] - rf[label2]/count[label2]);
+                auto rf1 = rf[label1]/count[label1];
+                auto rf2 = rf[label2]/count[label2];
+                auto rf_diff = std::abs(rf1 - rf2);
                 bool merge = false;
                 if (doa_diff > 300 && rf_diff < config.edge_rf_toler) {
                     doa_diff = doa1 + doa2 - 360;
@@ -66,6 +65,7 @@ namespace radar_sorting::main_select {
                     merge = true;
                 }
                 if (merge) {
+                    SPDLOG_DEBUG("cluster(DOA: %lf, RF: %lf) merge to cluster(DOA: %lf, RF: %lf)", doa2, rf2, doa1, rf1);
                     changed = true;
                     rf[label1] += rf[label2];
                     doa[label1] += doa[label2];
@@ -151,6 +151,7 @@ namespace radar_sorting::main_select {
             // run dbscan clustering
             DBSCAN<double> dbscan{data, dbscan_config.eps, (size_t)dbscan_config.min_samples};
             dbscan.run();
+            SPDLOG_DEBUG("DBSCAN to %d cluster", dbscan.nClusters());
             merge_clusters(stream, dbscan, merge_clusters_config, clusters);
         }
         return clusters;
@@ -186,7 +187,7 @@ namespace radar_sorting::main_select {
                     labels[stream.index()[pulse]] = label_num;
                 }
                 label_num += 1;
-                MAIN_SELECT_PRINT(cluster.size());
+                SPDLOG_INFO("mainselect %ld", cluster.size());
                 continue;
             }
             // do pulse correlation
@@ -205,7 +206,7 @@ namespace radar_sorting::main_select {
                     labels[stream.index()[pulse]] = label_num;
                 }
                 label_num += 1;
-                MAIN_SELECT_PRINT(pulse_stream.size());
+                SPDLOG_INFO("mainselect %ld", pulse_stream.size());
             }
             // process remained pulse
             if ((int)remain_index.size() > config.min_jitter_num) {
@@ -223,7 +224,7 @@ namespace radar_sorting::main_select {
                     }
                 }
                 label_num += 1;
-                MAIN_SELECT_PRINT(num);
+                SPDLOG_INFO("mainselect %ld", num);
             }
         }
     }
