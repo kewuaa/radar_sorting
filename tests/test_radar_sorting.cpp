@@ -1,6 +1,7 @@
 #include <ranges>
 #include <filesystem>
 #include <fstream>
+#include <getopt.h>
 
 #include <spdlog/spdlog.h>
 
@@ -131,13 +132,46 @@ void ensure_directory(const std::filesystem::path& dest_dir) {
 int main(int argc, char** argv) {
     using namespace radar_sorting;
 
-    if (argc < 3) {
-        throw std::runtime_error("no enough arguments");
+    const radar_sorting::config::Config* config;
+    std::filesystem::path data_file;
+
+    int c;
+    while ((c = getopt(argc, argv, ":c:f:dh")) != -1) {
+        switch (c) {
+            case 'c': {
+                config = &radar_sorting::config::initialize(
+                    std::filesystem::absolute(optarg).string()
+                );
+                break;
+            }
+            case 'f': {
+                data_file = std::filesystem::absolute(optarg);
+                break;
+            }
+            case 'd': {
+                // ENABLE DEBUG MODE
+                spdlog::default_logger()->set_level(spdlog::level::debug);
+                break;
+            }
+            case '?':
+            case 'h': {
+                fprintf(stderr, "%s -c <config_file> -f <data_file> [-d]", argv[0]);
+                exit(EXIT_FAILURE);
+                break;
+            }
+            case ':': {
+                fprintf(stderr, "-%c need argument", optopt);
+                exit(EXIT_FAILURE);
+                break;
+            }
+        }
     }
-    auto config = radar_sorting::config::initialize(
-        std::filesystem::absolute(argv[1]).string()
-    );
-    std::filesystem::path data_file(std::filesystem::absolute(argv[2]));
+    if (!config) {
+        throw std::runtime_error("config file is not specified");
+    }
+    if (data_file.empty()) {
+        throw std::runtime_error("data file is not specified");
+    }
     data::Loader loader(data_file.string(), true, parse_line);
     EDWLib edw_lib;
     std::ofstream f;
@@ -162,6 +196,7 @@ int main(int argc, char** argv) {
             break;
         }
         SPDLOG_INFO("BEAT: %d\n", beat);
+        auto edws = radar_sorting::run(stream, edw_lib, *config);
 #ifdef OUTPUT_BINARY
         size_t total_size = sizeof(head) + sizeof(uint32_t);
         uint32_t edw_num = edws.size();
