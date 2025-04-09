@@ -29,7 +29,11 @@ FetchContent_Declare(
     GIT_REPOSITORY "https://github.com/kewuaa/clustering.git"
     GIT_TAG main
 )
+
+SET(BUILD_TESTS_OLD ${BUILD_TESTS})
+SET(BUILD_TESTS OFF)
 FetchContent_MakeAvailable(fftw3 tomlplusplus clustering)
+SET(BUILD_TESTS ${BUILD_TESTS_OLD})
 
 ADD_LIBRARY(radar_sorting)
 TARGET_COMPILE_DEFINITIONS(
