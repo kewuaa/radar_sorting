@@ -1,4 +1,5 @@
 #include <fstream>
+#include <format>
 
 #include "data_loader.hpp"
 
@@ -19,7 +20,7 @@ namespace radar_sorting::data {
             throw std::runtime_error("parse line function could not be null");
         }
         if (!file.is_open()) {
-            throw std::runtime_error("open file error");
+            throw std::runtime_error(std::format("open file `%s` error", path));
         }
         if (skip_head) {
             std::string line;
