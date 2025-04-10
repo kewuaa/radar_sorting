@@ -14,7 +14,7 @@ namespace radar_sorting {
         if (stream.empty()) {
             std::runtime_error("empty PDW stream");
         }
-        SPDLOG_INFO("size of PDW stream: %ld\n", stream.size());
+        SPDLOG_INFO("size of PDW stream: {}\n", stream.size());
         std::vector<EDW> edws;
         int label_num = 0;
         int preselect_label_num = 0;
@@ -40,7 +40,7 @@ namespace radar_sorting {
                 }
             }
             if (!index.empty()) {
-                SPDLOG_INFO("remain stream size: %ld\n", index.size());
+                SPDLOG_INFO("remain stream size: {}\n", index.size());
                 SPDLOG_INFO("run main select\n");
                 main_select::run({stream, std::move(index)}, labels, label_num, config.main_select);
             }

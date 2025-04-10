@@ -65,7 +65,7 @@ namespace radar_sorting::main_select {
                     merge = true;
                 }
                 if (merge) {
-                    SPDLOG_DEBUG("cluster(DOA: %lf, RF: %lf) merge to cluster(DOA: %lf, RF: %lf)", doa2, rf2, doa1, rf1);
+                    SPDLOG_DEBUG("cluster(DOA: {}, RF: {}) merge to cluster(DOA: {}, RF: {})", doa2, rf2, doa1, rf1);
                     changed = true;
                     rf[label1] += rf[label2];
                     doa[label1] += doa[label2];
@@ -187,7 +187,7 @@ namespace radar_sorting::main_select {
                     labels[stream.index()[pulse]] = label_num;
                 }
                 label_num += 1;
-                SPDLOG_INFO("mainselect %ld", cluster.size());
+                SPDLOG_INFO("mainselect {}", cluster.size());
                 continue;
             }
             // do pulse correlation
@@ -206,7 +206,7 @@ namespace radar_sorting::main_select {
                     labels[stream.index()[pulse]] = label_num;
                 }
                 label_num += 1;
-                SPDLOG_INFO("mainselect %ld", pulse_stream.size());
+                SPDLOG_INFO("mainselect {}", pulse_stream.size());
             }
             // process remained pulse
             if ((int)remain_index.size() > config.min_jitter_num) {
@@ -224,7 +224,7 @@ namespace radar_sorting::main_select {
                     }
                 }
                 label_num += 1;
-                SPDLOG_INFO("mainselect %ld", num);
+                SPDLOG_INFO("mainselect {}", num);
             }
         }
     }

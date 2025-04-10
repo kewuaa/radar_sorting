@@ -101,9 +101,9 @@ namespace radar_sorting::preselect {
                 list_set(labels, part, label_num);
                 used_edw[label_num] = &edw;
                 label_num += 1;
-                SPDLOG_INFO("preselect %ld", part.size());
+                SPDLOG_INFO("preselect {}", part.size());
             } else {
-                SPDLOG_DEBUG("skip for percent %lf < %lf", perc, config.threshold);
+                SPDLOG_DEBUG("skip for percent {} < {}", perc, config.threshold);
             }
         }
 

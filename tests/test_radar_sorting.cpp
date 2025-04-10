@@ -195,7 +195,7 @@ int main(int argc, char** argv) {
         if (stream.empty()) {
             break;
         }
-        SPDLOG_INFO("BEAT: %d\n", beat);
+        SPDLOG_INFO("BEAT: {}\n", beat);
         auto edws = radar_sorting::run(stream, edw_lib, *config);
 #ifdef OUTPUT_BINARY
         size_t total_size = sizeof(head) + sizeof(uint32_t);
