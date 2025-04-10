@@ -12,8 +12,6 @@ if (NOT CMAKE_BUILD_TYPE)
     SET(CMAKE_BUILD_TYPE Debug)
 endif()
 
-FIND_PACKAGE(spdlog REQUIRED)
-
 INCLUDE(FetchContent)
 
 FetchContent_Declare(
@@ -29,10 +27,15 @@ FetchContent_Declare(
     GIT_REPOSITORY "https://github.com/kewuaa/clustering.git"
     GIT_TAG main
 )
+FetchContent_Declare(
+    spdlog
+    GIT_REPOSITORY "https://github.com/gabime/spdlog.git"
+    GIT_TAG v1.15.2
+)
 
 SET(BUILD_TESTS_OLD ${BUILD_TESTS})
 SET(BUILD_TESTS OFF)
-FetchContent_MakeAvailable(fftw3 tomlplusplus clustering)
+FetchContent_MakeAvailable(fftw3 tomlplusplus clustering spdlog)
 SET(BUILD_TESTS ${BUILD_TESTS_OLD})
 
 ADD_LIBRARY(radar_sorting)
