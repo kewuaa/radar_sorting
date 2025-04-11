@@ -20,7 +20,7 @@ namespace radar_sorting::data {
             throw std::runtime_error("parse line function could not be null");
         }
         if (!file.is_open()) {
-            throw std::runtime_error(std::format("open file `%s` error", path));
+            throw std::runtime_error(std::format("failed to open file `{}`", path));
         }
         if (skip_head) {
             std::string line;
