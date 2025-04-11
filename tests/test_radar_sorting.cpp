@@ -155,19 +155,27 @@ int main(int argc, char** argv) {
             }
             case '?':
             case 'h': {
-                fprintf(stderr, "%s -c <config_file> -f <data_file> [-d]", argv[0]);
+                fprintf(
+                    stderr,
+                    "%s -c <config_file> -f <data_file> [-d]\n"
+                    "   -c config file path, default to `config.toml` in current work directory\n"
+                    "   -f data file path\n",
+                    argv[0]
+                );
                 exit(EXIT_FAILURE);
                 break;
             }
             case ':': {
-                fprintf(stderr, "-%c need argument", optopt);
+                fprintf(stderr, "-%c need argument\n", optopt);
                 exit(EXIT_FAILURE);
                 break;
             }
         }
     }
     if (!config) {
-        throw std::runtime_error("config file is not specified");
+        config = &radar_sorting::config::initialize(
+            std::filesystem::absolute("config.toml").string()
+        );
     }
     if (data_file.empty()) {
         throw std::runtime_error("data file is not specified");
