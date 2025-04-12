@@ -12,31 +12,21 @@ if (NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Debug)
 endif()
 
-include(FetchContent)
+include(cmake/CPM.cmake)
 
-FetchContent_Declare(
-    fftw3
+CPMAddPackage(
+    NAME fftw3
     URL "https://www.fftw.org/fftw-3.3.10.tar.gz"
+    OPTIONS
+        "BUILD_TESTS OFF"
 )
-FetchContent_Declare(
-    tomlplusplus
-    URL "https://github.com/marzer/tomlplusplus/archive/v3.4.0.tar.gz"
-)
-FetchContent_Declare(
-    clustering
+CPMAddPackage("gh:marzer/tomlplusplus#v3.4.0")
+CPMAddPackage("gh:gabime/spdlog#v1.15.2")
+CPMAddPackage(
+    NAME clustering
     GIT_REPOSITORY "https://github.com/kewuaa/clustering.git"
     GIT_TAG main
 )
-FetchContent_Declare(
-    spdlog
-    GIT_REPOSITORY "https://github.com/gabime/spdlog.git"
-    GIT_TAG v1.15.2
-)
-
-set(BUILD_TESTS_OLD ${BUILD_TESTS})
-set(BUILD_TESTS OFF)
-FetchContent_MakeAvailable(fftw3 tomlplusplus clustering spdlog)
-set(BUILD_TESTS ${BUILD_TESTS_OLD})
 
 add_library(radar_sorting)
 target_compile_definitions(
@@ -48,7 +38,6 @@ target_include_directories(
     radar_sorting
     PUBLIC
         include
-        ${fftw3_SOURCE_DIR}/api
 )
 target_sources(
     radar_sorting
