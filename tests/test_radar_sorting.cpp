@@ -159,14 +159,20 @@ int main(int argc, char** argv) {
                     stderr,
                     "%s -c <config_file> -f <data_file> [-d]\n"
                     "   -c config file path, default to `config.toml` in current work directory\n"
-                    "   -f data file path\n",
+                    "   -f data file path\n"
+                    "   -d enable debug mode\n",
                     argv[0]
                 );
                 exit(EXIT_FAILURE);
                 break;
             }
             case ':': {
-                fprintf(stderr, "-%c need argument\n", optopt);
+                fprintf(
+                    stderr,
+                    "`-%c` need argument, `%s -h` to get help string\n",
+                    optopt,
+                    argv[0]
+                );
                 exit(EXIT_FAILURE);
                 break;
             }
