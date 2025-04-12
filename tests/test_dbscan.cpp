@@ -1,7 +1,6 @@
 #include <cstring>
 #include <iostream>
 
-#include "print_helper.hpp"
 #include "clustering/dbscan.h"
 
 
