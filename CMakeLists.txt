@@ -1,18 +1,18 @@
-CMAKE_MINIMUM_REQUIRED(VERSION 3.15)
+cmake_minimum_required(VERSION 3.15)
 
-PROJECT(radar_sorting LANGUAGES CXX)
+project(radar_sorting LANGUAGES CXX)
 
-SET(CMAKE_CXX_STANDARD 20)
-SET(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-SET(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 
-SET(BUILD_TESTS ON CACHE BOOL "if to build test")
+set(BUILD_TESTS ON CACHE BOOL "if to build test")
 
 if (NOT CMAKE_BUILD_TYPE)
-    SET(CMAKE_BUILD_TYPE Debug)
+    set(CMAKE_BUILD_TYPE Debug)
 endif()
 
-INCLUDE(FetchContent)
+include(FetchContent)
 
 FetchContent_Declare(
     fftw3
@@ -33,24 +33,24 @@ FetchContent_Declare(
     GIT_TAG v1.15.2
 )
 
-SET(BUILD_TESTS_OLD ${BUILD_TESTS})
-SET(BUILD_TESTS OFF)
+set(BUILD_TESTS_OLD ${BUILD_TESTS})
+set(BUILD_TESTS OFF)
 FetchContent_MakeAvailable(fftw3 tomlplusplus clustering spdlog)
-SET(BUILD_TESTS ${BUILD_TESTS_OLD})
+set(BUILD_TESTS ${BUILD_TESTS_OLD})
 
-ADD_LIBRARY(radar_sorting)
-TARGET_COMPILE_DEFINITIONS(
+add_library(radar_sorting)
+target_compile_definitions(
     radar_sorting
     PRIVATE
         SPDLOG_ACTIVE_LEVEL=SPDLOG_LEVEL_DEBUG
 )
-TARGET_INCLUDE_DIRECTORIES(
+target_include_directories(
     radar_sorting
     PUBLIC
         include
         ${fftw3_SOURCE_DIR}/api
 )
-TARGET_SOURCES(
+target_sources(
     radar_sorting
     PRIVATE
         src/config_loader.cpp
@@ -63,7 +63,7 @@ TARGET_SOURCES(
         src/pulse_correlation.cpp
         src/radar_sorting.cpp
 )
-TARGET_LINK_LIBRARIES(
+target_link_libraries(
     radar_sorting
     PUBLIC
         fftw3
@@ -72,20 +72,20 @@ TARGET_LINK_LIBRARIES(
         spdlog::spdlog
 )
 
-ADD_EXECUTABLE(test_radar_sorting)
-TARGET_SOURCES(
+add_executable(test_radar_sorting)
+target_sources(
     test_radar_sorting
     PRIVATE
         tests/test_radar_sorting.cpp
 )
-TARGET_LINK_LIBRARIES(test_radar_sorting PRIVATE radar_sorting)
+target_link_libraries(test_radar_sorting PRIVATE radar_sorting)
 
 if (BUILD_TESTS)
-    ENABLE_TESTING()
-    ADD_SUBDIRECTORY(tests)
+    enable_testing()
+    add_subdirectory(tests)
 endif()
 
-INSTALL(
+install(
     TARGETS radar_sorting test_radar_sorting
 )
-INSTALL(FILES config.toml TYPE BIN)
+install(FILES config.toml TYPE BIN)
