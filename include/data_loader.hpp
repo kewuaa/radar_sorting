@@ -3,12 +3,13 @@
 #define _DATA_LOADER_HPP_
 #include <fstream>
 #include <optional>
+#include <functional>
 
 #include "visibility_define.hpp"
 #include "types.hpp"
 
 namespace radar_sorting::data {
-    using ParseLineF = PDW (*)(std::string_view);
+    using ParseLineF = std::function<PDW(std::string_view)>;
     class DLL_EXPORT Loader {
         private:
             std::optional<PDW> cache;
@@ -16,7 +17,7 @@ namespace radar_sorting::data {
             ParseLineF parse_line;
             std::ifstream file;
         public:
-            Loader(std::string path, bool skip_head, ParseLineF parse);
+            Loader(std::string path, bool skip_head = false, ParseLineF parse = nullptr);
             ~Loader();
             void skip(double duration);
             PDWStream read(double duration);

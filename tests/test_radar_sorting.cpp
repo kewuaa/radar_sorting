@@ -7,7 +7,7 @@
 
 #include "data_loader.hpp"
 #include "radar_sorting.hpp"
-#include "line_parasr.hpp"
+#include "types.hpp"
 // #define OUTPUT_BINARY
 
 
@@ -44,7 +44,7 @@ class EDWData {
     public:
         char* data;
         size_t size;
-        EDWData(const EDW& edw) {
+        EDWData(const radar_sorting::EDW& edw) {
             this->size = sizeof(DataStruct) + sizeof(uint64_t)*edw.id_list.size() + sizeof(uint32_t)*2;
             this->data = new char[this->size];
             char* ptr = data;
@@ -107,7 +107,7 @@ class EDWData {
         }
 };
 #else
-void write_info(std::ofstream& f, const EDW::Detail& detail, const char* name) {
+void write_info(std::ofstream& f, const radar_sorting::EDW::Detail& detail, const char* name) {
         f << name << ": MIN: " << detail.min << " MEAN: " << detail.mean << " MAX: " << detail.max << " LIST SIZE: " << detail.list.size() << " LIST: [ ";
         for (auto v : detail.list) {
             f << v << " ";
@@ -180,7 +180,7 @@ int main(int argc, char** argv) {
     if (data_file.empty()) {
         throw std::runtime_error("data file is not specified");
     }
-    data::Loader loader(data_file.string(), true, parse_line);
+    data::Loader loader(data_file.string());
     EDWLib edw_lib;
     std::ofstream f;
     const std::string name = "002";
