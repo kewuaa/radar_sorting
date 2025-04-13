@@ -45,15 +45,16 @@ namespace radar_sorting::main_select {
             if (count[label1] <= 0) {
                 continue;
             }
+            auto doa1 = doa[label1] / count[label1];
+            auto rf1 = rf[label1] / count[label1];
+            SPDLOG_DEBUG("cluster{}(DOA: {}, RF: {})", label1, doa1, rf1);
             for (size_t label2 = label1 + 1; label2 < count.size(); label2++) {
                 if (count[label2] <= 0) {
                     continue;
                 }
-                auto doa1 = doa[label1] / count[label1];
                 auto doa2 = doa[label2] / count[label2];
                 auto doa_diff = std::abs(doa1 - doa2);
-                auto rf1 = rf[label1]/count[label1];
-                auto rf2 = rf[label2]/count[label2];
+                auto rf2 = rf[label2] / count[label2];
                 auto rf_diff = std::abs(rf1 - rf2);
                 bool merge = false;
                 if (doa_diff > 300 && rf_diff < config.edge_rf_toler) {
