@@ -38,6 +38,7 @@ target_include_directories(
     radar_sorting
     PUBLIC
         include
+        ${fftw3_SOURCE_DIR}/api
 )
 target_sources(
     radar_sorting
