@@ -16,8 +16,10 @@ executable will be installed to `path/to/install/bin`
 # usage
 
 ```sh
-test_radar_sorting [config_path] [data_path]
+test_radar_sorting [-c <config_path>] -f <data_path> [-d]
 ```
+
+use `test_radar_sorting -h` for detail.
 
 default config file is `config.toml`, you can modified it to fit you requirements.
 
