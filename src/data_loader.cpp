@@ -45,7 +45,13 @@ FieldMap parse_header(std::string_view header) {
             break;
         }
         end = begin + 1;
-        while (end < header.size() && (header[end] != ' ' && header[end] != ',')) {
+        while (
+            end < header.size()
+            && (header[end] != ' '
+            && header[end] != ','
+            && header[end] != '\r'
+            && header[end] != '\n')
+        ) {
             end++;
         }
         auto name = header.substr(begin, end-begin);
