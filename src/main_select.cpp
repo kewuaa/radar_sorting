@@ -47,7 +47,7 @@ namespace radar_sorting::main_select {
             }
             auto doa1 = doa[label1] / count[label1];
             auto rf1 = rf[label1] / count[label1];
-            SPDLOG_DEBUG("cluster{}(DOA: {}, RF: {})", label1, doa1, rf1);
+            SPDLOG_DEBUG("cluster {} -> (DOA: {}, RF: {})", label1, doa1, rf1);
             for (size_t label2 = label1 + 1; label2 < count.size(); label2++) {
                 if (count[label2] <= 0) {
                     continue;
@@ -152,7 +152,7 @@ namespace radar_sorting::main_select {
             // run dbscan clustering
             DBSCAN<double> dbscan{data, dbscan_config.eps, (size_t)dbscan_config.min_samples};
             dbscan.run();
-            SPDLOG_DEBUG("DBSCAN to %d cluster", dbscan.nClusters());
+            SPDLOG_DEBUG("DBSCAN to {} cluster", dbscan.nClusters());
             merge_clusters(stream, dbscan, merge_clusters_config, clusters);
         }
         return clusters;
