@@ -132,7 +132,7 @@ void ensure_directory(const std::filesystem::path& dest_dir) {
 int main(int argc, char** argv) {
     using namespace radar_sorting;
 
-    const radar_sorting::config::Config* config;
+    const radar_sorting::config::Config* config = nullptr;
     std::filesystem::path data_file;
 
     int c;
