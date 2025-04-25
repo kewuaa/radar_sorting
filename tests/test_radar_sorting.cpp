@@ -238,6 +238,11 @@ int main(int argc, char** argv) {
             f << "DOA: " << edws[i].doa << std::endl;
             f << "PA: " << edws[i].pa << std::endl;
             f << "USED PDW NUMBER: " << edws[i].used_pdw_num << std::endl;
+            f << "PULSE ID: [ ";
+            for (auto id : edws[i].id_list) {
+                f << id << " ";
+            }
+            f << "]" << std::endl;
             f << std::endl;
         }
 #endif
