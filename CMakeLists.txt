@@ -27,6 +27,7 @@ CPMAddPackage(
     GIT_REPOSITORY "https://github.com/kewuaa/clustering.git"
     GIT_TAG main
 )
+CPMAddPackage("gh:CLIUtils/CLI11@2.5.0")
 
 add_library(radar_sorting)
 target_compile_definitions(
@@ -68,7 +69,7 @@ target_sources(
     PRIVATE
         tests/test_radar_sorting.cpp
 )
-target_link_libraries(test_radar_sorting PRIVATE radar_sorting)
+target_link_libraries(test_radar_sorting PRIVATE radar_sorting CLI11::CLI11)
 
 if (BUILD_TESTS)
     enable_testing()
