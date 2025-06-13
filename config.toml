@@ -1,3 +1,8 @@
+# PRI 单位 ns
+# RF 单位 MHz
+# PW 单位 us
+# DOA 单位 度
+
 # 预分选相关配置
 [preselect]
 rf_width = 10           # 预分选中 RF 的提取宽度
