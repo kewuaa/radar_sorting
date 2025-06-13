@@ -139,6 +139,7 @@ int main(int argc, char** argv) {
 
     fs::path data_file;
     std::string config_file;
+    double beat_duration;
 
     app.add_option("--config,-c", config_file, "config file path")
         ->default_val(fs::current_path() / "config.toml")
@@ -154,6 +155,11 @@ int main(int argc, char** argv) {
     )
         ->check(CLI::ExistingFile)
         ->required();
+
+    app.add_option("--beat-duration,-b", beat_duration, "one beat duration(ms)")
+        ->default_val(100)
+        ->capture_default_str()
+        ->check(CLI::NonNegativeNumber);
 
     app.add_flag_callback(
         "--debug,-d",
@@ -184,7 +190,7 @@ int main(int argc, char** argv) {
         throw std::runtime_error("open file failed");
     }
     for (auto beat : std::views::iota(1)) {
-        auto stream = loader.read(1e5);
+        auto stream = loader.read(beat_duration*1e3);
         if (stream.empty()) {
             break;
         }
