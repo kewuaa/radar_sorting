@@ -112,7 +112,7 @@ namespace radar_sorting::data {
                 id++;
                 auto values = split(line);
                 return PDW {
-                    .toa = values[field_map.toa] / 1e3,
+                    .toa = values[field_map.toa],
                     .doa = values[field_map.doa],
                     .rf = values[field_map.rf],
                     .pw = values[field_map.pw],
