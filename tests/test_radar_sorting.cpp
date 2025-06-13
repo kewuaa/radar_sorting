@@ -1,13 +1,16 @@
 #include <ranges>
 #include <filesystem>
 #include <fstream>
-#include <getopt.h>
 
 #include <spdlog/spdlog.h>
+#include <CLI/App.hpp>
+#include <CLI/Config.hpp>
+#include <CLI/Formatter.hpp>
 
 #include "data_loader.hpp"
 #include "radar_sorting.hpp"
 #include "types.hpp"
+namespace fs = std::filesystem;
 // #define OUTPUT_BINARY
 
 
@@ -131,62 +134,38 @@ void ensure_directory(const std::filesystem::path& dest_dir) {
 
 int main(int argc, char** argv) {
     using namespace radar_sorting;
+    CLI::App app;
+    argv = app.ensure_utf8(argv);
 
-    const radar_sorting::config::Config* config = nullptr;
-    std::filesystem::path data_file;
+    fs::path data_file;
+    std::string config_file;
 
-    int c;
-    while ((c = getopt(argc, argv, ":c:f:dh")) != -1) {
-        switch (c) {
-            case 'c': {
-                config = &radar_sorting::config::initialize(
-                    std::filesystem::absolute(optarg).string()
-                );
-                break;
-            }
-            case 'f': {
-                data_file = std::filesystem::absolute(optarg);
-                break;
-            }
-            case 'd': {
-                // ENABLE DEBUG MODE
-                spdlog::default_logger()->set_level(spdlog::level::debug);
-                break;
-            }
-            case '?':
-            case 'h': {
-                fprintf(
-                    stderr,
-                    "%s -c <config_file> -f <data_file> [-d]\n"
-                    "   -c config file path, default to `config.toml` in current work directory\n"
-                    "   -f data file path\n"
-                    "   -d enable debug mode\n",
-                    argv[0]
-                );
-                exit(EXIT_FAILURE);
-                break;
-            }
-            case ':': {
-                fprintf(
-                    stderr,
-                    "`-%c` need argument, `%s -h` to get help string\n",
-                    optopt,
-                    argv[0]
-                );
-                exit(EXIT_FAILURE);
-                break;
-            }
-        }
-    }
-    if (!config) {
-        config = &radar_sorting::config::initialize(
-            std::filesystem::absolute("config.toml").string()
-        );
-    }
-    if (data_file.empty()) {
-        throw std::runtime_error("data file is not specified");
-    }
-    data::Loader loader(data_file.string());
+    app.add_option("--config,-c", config_file, "config file path")
+        ->default_val(fs::current_path() / "config.toml")
+        ->capture_default_str()
+        ->check(CLI::ExistingFile);
+
+    app.add_option_function<std::string>(
+        "--data,-f",
+        [&data_file](const std::string& path) {
+            data_file = path;
+        },
+        "data file path"
+    )
+        ->check(CLI::ExistingFile)
+        ->required();
+
+    app.add_flag_callback(
+        "--debug,-d",
+        [] {
+            spdlog::default_logger()->set_level(spdlog::level::debug);
+        },
+        "if to enable debug mode"
+    );
+    CLI11_PARSE(app, argc, argv);
+
+    auto& config = radar_sorting::config::initialize(config_file);
+    data::Loader loader(data_file);
     EDWLib edw_lib;
     std::ofstream f;
     const std::string name = "002";
@@ -210,7 +189,7 @@ int main(int argc, char** argv) {
             break;
         }
         SPDLOG_INFO("BEAT: {}\n", beat);
-        auto edws = radar_sorting::run(stream, edw_lib, *config);
+        auto edws = radar_sorting::run(stream, edw_lib, config);
 #ifdef OUTPUT_BINARY
         size_t total_size = sizeof(head) + sizeof(uint32_t);
         uint32_t edw_num = edws.size();
