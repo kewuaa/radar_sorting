@@ -142,7 +142,7 @@ int main(int argc, char** argv) {
     double beat_duration;
 
     app.add_option("--config,-c", config_file, "config file path")
-        ->default_val(fs::current_path() / "config.toml")
+        ->default_val((fs::current_path() / "config.toml").string())
         ->capture_default_str()
         ->check(CLI::ExistingFile);
 
@@ -171,7 +171,7 @@ int main(int argc, char** argv) {
     CLI11_PARSE(app, argc, argv);
 
     auto& config = radar_sorting::config::initialize(config_file);
-    data::Loader loader(data_file);
+    data::Loader loader(data_file.string());
     EDWLib edw_lib;
     std::ofstream f;
     const std::string name = "002";
