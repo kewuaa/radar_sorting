@@ -149,7 +149,7 @@ int main(int argc, char** argv) {
     app.add_option_function<std::string>(
         "--data,-f",
         [&data_file](const std::string& path) {
-            data_file = path;
+            data_file = fs::absolute(path);
         },
         "data file path"
     )
