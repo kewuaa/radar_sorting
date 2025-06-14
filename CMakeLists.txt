@@ -5,6 +5,7 @@ project(radar_sorting LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+set(CMAKE_CXX_FLAGS_DEBUG "-Wall -O0 -g -ggdb")
 
 set(BUILD_TESTS ON CACHE BOOL "if to build test")
 
