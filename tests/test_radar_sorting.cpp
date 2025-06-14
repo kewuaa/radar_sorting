@@ -170,6 +170,13 @@ int main(int argc, char** argv) {
     );
     CLI11_PARSE(app, argc, argv);
 
+    fmt::println("============================= cli arguments ================================");
+    fmt::println("data file    : {}", data_file.string());
+    fmt::println("config file  : {}", config_file);
+    fmt::println("beat duration: {} ms", beat_duration);
+    fmt::println("debug mode   : {}", spdlog::get_level() == spdlog::level::debug ? "on" : "off");
+    fmt::println("===========================================================================");
+
     auto& config = radar_sorting::config::initialize(config_file);
     data::Loader loader(data_file.string());
     EDWLib edw_lib;
