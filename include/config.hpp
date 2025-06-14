@@ -49,7 +49,7 @@
         v.load_from_toml(*tbl);                                                 \
     }
 #define TOML_HEADER_ONLY 0
-#include "visibility_define.hpp"
+#include "radar_sorting_export.hpp"
 #include "toml++/toml.hpp"
 
 
@@ -164,6 +164,6 @@ namespace radar_sorting::config {
         (EDWUpdateConfig, edw_update)
     )
 
-    DLL_EXPORT const Config& initialize(const std::string_view config_path);
+    RADAR_SORTING_EXPORT const Config& initialize(const std::string_view config_path);
 }
 #endif

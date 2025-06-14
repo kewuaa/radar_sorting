@@ -6,6 +6,8 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 set(CMAKE_CXX_FLAGS_DEBUG "-Wall -O0 -g -ggdb")
+set(CMAKE_VISIBILITY_INLINES_HIDDEN TRUE)
+set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 
 set(BUILD_TESTS ON CACHE BOOL "if to build test")
 
@@ -14,6 +16,7 @@ if (NOT CMAKE_BUILD_TYPE)
 endif()
 
 include(cmake/CPM.cmake)
+include(GenerateExportHeader)
 
 CPMAddPackage(
     NAME fftw3
@@ -31,6 +34,7 @@ CPMAddPackage(
 CPMAddPackage("gh:CLIUtils/CLI11@2.5.0")
 
 add_library(radar_sorting)
+generate_export_header(radar_sorting EXPORT_FILE_NAME ${CMAKE_CURRENT_BINARY_DIR}/radar_sorting_export.hpp)
 target_compile_definitions(
     radar_sorting
     PRIVATE
@@ -41,6 +45,7 @@ target_include_directories(
     PUBLIC
         include
         ${fftw3_SOURCE_DIR}/api
+        ${CMAKE_CURRENT_BINARY_DIR}
 )
 target_sources(
     radar_sorting

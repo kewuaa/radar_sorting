@@ -5,7 +5,7 @@
 #include <vector>
 #include <optional>
 
-#include "visibility_define.hpp"
+#include "radar_sorting_export.hpp"
 #include "data_view.hpp"
 #include "config.hpp"
 
@@ -32,7 +32,7 @@ namespace radar_sorting::pulse_correlation {
     );
     void combine(std::vector<RawPulseStream>& stream_list);
     PulseStream flatten(RawPulseStream& raw_stream);
-    DLL_EXPORT std::vector<PulseStream> run(
+    RADAR_SORTING_EXPORT std::vector<PulseStream> run(
         const TOAView& toa,
         std::vector<int>& remain_index,
         const PulseCorrelationConfig& config

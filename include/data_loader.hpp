@@ -5,12 +5,12 @@
 #include <optional>
 #include <functional>
 
-#include "visibility_define.hpp"
+#include "radar_sorting_export.hpp"
 #include "types.hpp"
 
 namespace radar_sorting::data {
     using ParseLineF = std::function<PDW(std::string_view)>;
-    class DLL_EXPORT Loader {
+    class RADAR_SORTING_EXPORT Loader {
         private:
             std::optional<PDW> cache;
             double start;
